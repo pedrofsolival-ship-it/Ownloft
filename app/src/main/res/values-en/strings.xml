@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_title">Access to your music</string>
+    <string name="permission_message">Ownloft needs permission to read the audio files stored on this phone. Your music is never changed or sent anywhere.</string>
+    <string name="permission_grant">Allow access</string>
+    <string name="permission_settings">Open settings</string>
+    <string name="permission_denied">Permission was denied. You can enable it in the app settings.</string>
+    <string name="songs_title">Songs</string>
+    <string name="songs_count">%1$d songs</string>
+    <string name="songs_empty">No music was found on this phone.</string>
+    <string name="songs_loading">Looking for music…</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_next">Next</string>
+    <string name="action_previous">Previous</string>
+    <string name="action_play_all">Play all</string>
+    <string name="nothing_playing">Nothing playing</string>
+</resources>

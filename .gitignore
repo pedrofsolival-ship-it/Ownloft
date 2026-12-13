@@ -1,0 +1,47 @@
+# Gradle e compilacao
+.gradle/
+build/
+/captures
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+output-metadata.json
+
+# Configuracao local (caminho do SDK, etc.)
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+
+# Chaves de assinatura e segredos: NUNCA versionar
+*.jks
+*.keystore
+*.p12
+*.pem
+keystore.properties
+signing.properties
+google-services.json
+
+# Musicas, capas e dados pessoais: NUNCA versionar
+*.mp3
+*.flac
+*.ogg
+*.opus
+*.m4a
+*.aac
+*.wav
+*.wma
+*.alac
+cover.jpg
+cover.png
+folder.jpg
+AlbumArt*.jpg
+
+# Registos
+*.log

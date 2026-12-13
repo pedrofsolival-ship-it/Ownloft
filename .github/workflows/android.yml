@@ -1,0 +1,53 @@
+name: Android CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar, testar e analisar (lint)
+        run: ./gradlew --no-daemon --stacktrace assembleDebug testDebugUnitTest lintDebug
+
+      - name: Verificar que o APK nao pede acesso a rede
+        run: |
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$AAPT2" dump permissions "$APK" | tee permissions.txt
+          if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" permissions.txt; then
+            echo "::error::O APK declara permissoes de rede."
+            exit 1
+          fi
+          echo "OK: sem permissoes de rede."
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ownloft-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publicar relatorios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore

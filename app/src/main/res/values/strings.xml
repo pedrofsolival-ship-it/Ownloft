@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Ownloft</string>
+    <string name="permission_title">Acesso às suas músicas</string>
+    <string name="permission_message">A Ownloft precisa de permissão para ler os ficheiros de áudio guardados neste telemóvel. As músicas nunca são alteradas nem enviadas para lado nenhum.</string>
+    <string name="permission_grant">Permitir acesso</string>
+    <string name="permission_settings">Abrir definições</string>
+    <string name="permission_denied">A permissão foi recusada. Pode ativá-la nas definições da aplicação.</string>
+    <string name="songs_title">Músicas</string>
+    <string name="songs_count">%1$d músicas</string>
+    <string name="songs_empty">Não foram encontradas músicas neste telemóvel.</string>
+    <string name="songs_loading">A procurar músicas…</string>
+    <string name="unknown_artist">Artista desconhecido</string>
+    <string name="unknown_album">Álbum desconhecido</string>
+    <string name="action_play">Reproduzir</string>
+    <string name="action_pause">Pausa</string>
+    <string name="action_next">Seguinte</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_play_all">Reproduzir tudo</string>
+    <string name="nothing_playing">Nada a tocar</string>
+</resources>
