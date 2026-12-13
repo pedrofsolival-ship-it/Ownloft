@@ -4,22 +4,46 @@
 
 Leitor de música para Android que funciona **100% offline** com os ficheiros de áudio guardados no telemóvel.
 
-- Não pede acesso à Internet (a permissão é removida e o build falha se alguma biblioteca a tentar adicionar).
-- Sem anúncios, sem contas, sem recolha de dados.
+- Não pede acesso à Internet: a permissão é removida e a compilação falha se alguma biblioteca a tentar adicionar.
+- Sem anúncios, sem contas, sem recolha de dados, sem cópias de segurança na nuvem.
 - Apenas lê as suas músicas: nunca as altera, move ou apaga.
 
-## Estado
+## Funcionalidades
 
-| Fase | Conteúdo | Estado |
-|---|---|---|
-| 1 | Ler músicas e reproduzir em segundo plano | Em revisão |
-| 2 | Biblioteca, playlists personalizáveis e pesquisa | Por fazer |
-| 3 | Fila, aleatório, repetição, temporizador, equalizador, retoma | Por fazer |
-| 4 | Design final, ícone, testes e APK | Por fazer |
+| Área | O que inclui |
+|---|---|
+| Biblioteca | Músicas, álbuns, artistas e pastas lidos do MediaStore, com atualização automática |
+| Pesquisa | Por título, artista, álbum e playlist, sem distinguir acentos nem maiúsculas |
+| Playlists | Criar, renomear, descrever, apagar, adicionar, remover e reordenar músicas |
+| Playlists personalizáveis | Imagem própria (capa e fundo desfocado), música que toca sempre primeiro, aleatório, repetir tudo, repetir uma, ordenação (manual, título, artista, data) |
+| Reprodução | Segundo plano, notificação, ecrã bloqueado, Bluetooth; sem silêncio entre faixas (gapless) |
+| Pausa automática | Ao desligar os auscultadores e durante chamadas (foco de áudio) |
+| Controlo | Fila editável, aleatório, repetição, temporizador de sono, equalizador do sistema |
+| Histórico | Favoritos, recentes e mais ouvidas (guardados só no telemóvel) |
+| Retoma | Última música, posição e fila repostas ao abrir a app ou ao carregar em reproduzir num dispositivo Bluetooth |
+| Interface | Tema escuro com verde-azulado, navegação inferior (Início, Pesquisa, Biblioteca), mini leitor e ecrã de reprodução com capa; português (PT) e inglês |
 
 ## Tecnologia
 
-Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer e MediaSessionService) e Room. minSdk 26 (Android 8.0).
+Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer e MediaSessionService), Room e DataStore. minSdk 26 (Android 8.0), targetSdk 36.
+
+## Instalar
+
+1. No separador **Actions** do repositório, abra a execução mais recente com sucesso.
+2. Descarregue o artefacto `ownloft-debug-apk` (ficheiro zip com `app-debug.apk`).
+3. Copie o APK para o telemóvel, permita a instalação de aplicações desta origem e instale.
+
+O artefacto `ownloft-release-unsigned-apk` é a versão otimizada, por assinar, para quem a quiser assinar com a sua própria chave.
+
+## Testar em modo de avião
+
+1. Ative o modo de avião e abra a Ownloft; aceite a permissão de acesso às músicas.
+2. Confirme que as músicas, álbuns, artistas e pastas aparecem.
+3. Toque numa música, bloqueie o ecrã e use os controlos do ecrã bloqueado e da notificação.
+4. Reproduza um álbum gravado sem pausas (por exemplo, um álbum ao vivo) e confirme que não há silêncio entre faixas.
+5. Desligue os auscultadores: a música pausa. Receba uma chamada: a música pausa.
+6. Crie uma playlist, escolha uma imagem, fixe a música inicial, ative "Repetir uma" e reproduza.
+7. Feche a app nas recentes, volte a abrir: a última música e posição são repostas.
 
 ## Compilar
 
@@ -29,11 +53,9 @@ Requer JDK 17 e Android SDK (platform 36).
 ./gradlew assembleDebug testDebugUnitTest lintDebug
 ```
 
-O APK fica em `app/build/outputs/apk/debug/app-debug.apk`. Cada envio para o GitHub também gera o APK no separador **Actions** (artefacto `ownloft-debug-apk`).
-
 ## Privacidade
 
-Ver acima: nenhuma ligação de rede, nenhuma telemetria. Os dados da aplicação (playlists, favoritos) ficam apenas no telemóvel e estão excluídos das cópias de segurança na nuvem.
+Nenhuma ligação de rede, nenhuma telemetria. Playlists, favoritos e histórico ficam apenas no telemóvel. As imagens escolhidas para as playlists são copiadas (reduzidas) para a pasta privada da app; o original não é alterado.
 
 ## Licença
 
@@ -45,22 +67,28 @@ Ver acima: nenhuma ligação de rede, nenhuma telemetria. Os dados da aplicaçã
 
 Music player for Android that works **100% offline** with the audio files stored on your phone.
 
-- No Internet permission (it is removed, and the build fails if any library tries to add it).
-- No ads, no accounts, no data collection.
+- No Internet permission: it is removed, and the build fails if any library tries to add it.
+- No ads, no accounts, no data collection, no cloud backup.
 - Read-only access to your music: files are never changed, moved or deleted.
 
-### Status
+### Features
 
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Read music and play in the background | In review |
-| 2 | Library, customisable playlists and search | To do |
-| 3 | Queue, shuffle, repeat, sleep timer, equaliser, resume | To do |
-| 4 | Final design, icon, tests and APK | To do |
+| Area | Included |
+|---|---|
+| Library | Songs, albums, artists and folders from MediaStore, refreshed automatically |
+| Search | By title, artist, album and playlist, ignoring accents and case |
+| Playlists | Create, rename, describe, delete, add, remove and reorder songs |
+| Customisable playlists | Own image (cover and blurred background), song that always plays first, shuffle, repeat all, repeat one, sort order (manual, title, artist, date) |
+| Playback | Background, notification, lock screen, Bluetooth; gapless |
+| Auto pause | When headphones are unplugged and during calls (audio focus) |
+| Control | Editable queue, shuffle, repeat, sleep timer, system equaliser |
+| History | Favourites, recent and most played (stored on the phone only) |
+| Resume | Last song, position and queue restored when the app opens or when play is pressed on a Bluetooth device |
+| Interface | Dark theme with teal, bottom navigation (Home, Search, Library), mini player and now-playing screen with artwork; Portuguese and English |
 
-### Tech stack
+### Install
 
-Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer and MediaSessionService) and Room. minSdk 26 (Android 8.0).
+Open the latest successful run in the **Actions** tab, download the `ownloft-debug-apk` artifact and install `app-debug.apk` on your phone.
 
 ### Build
 
@@ -69,8 +97,6 @@ Requires JDK 17 and the Android SDK (platform 36).
 ```bash
 ./gradlew assembleDebug testDebugUnitTest lintDebug
 ```
-
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Every push to GitHub also builds the APK in the **Actions** tab (artifact `ownloft-debug-apk`).
 
 ### License
 

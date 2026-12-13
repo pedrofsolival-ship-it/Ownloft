@@ -1,0 +1,39 @@
+package app.ownloft.data.library
+
+import app.ownloft.data.db.FavoriteDao
+import app.ownloft.data.db.FavoriteEntity
+import app.ownloft.data.db.PlayEventDao
+import app.ownloft.data.db.PlayEventEntity
+import app.ownloft.data.db.SongPlayCount
+import kotlinx.coroutines.flow.Flow
+
+/** Favoritos, recentes e mais ouvidas (dados guardados apenas no telemovel). */
+class StatsRepository(
+    private val favorites: FavoriteDao,
+    private val plays: PlayEventDao,
+) {
+    val favoriteIds: Flow<List<Long>> = favorites.observeIds()
+
+    fun recent(limit: Int = 50): Flow<List<Long>> = plays.observeRecent(limit)
+
+    fun mostPlayed(limit: Int = 50): Flow<List<SongPlayCount>> = plays.observeMostPlayed(limit)
+
+    suspend fun setFavorite(songId: Long, favorite: Boolean) {
+        if (favorite) favorites.add(FavoriteEntity(songId)) else favorites.remove(songId)
+    }
+
+    suspend fun toggleFavorite(songId: Long): Boolean {
+        val now = !favorites.isFavorite(songId)
+        setFavorite(songId, now)
+        return now
+    }
+
+    suspend fun recordPlay(songId: Long) {
+        plays.insert(PlayEventEntity(songId = songId))
+    }
+
+    /** Mantem o historico com no maximo um ano. */
+    suspend fun prune() {
+        plays.deleteOlderThan(System.currentTimeMillis() - 365L * 24 * 3600 * 1000)
+    }
+}

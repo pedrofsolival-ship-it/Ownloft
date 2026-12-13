@@ -1,9 +1,12 @@
 package app.ownloft.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
@@ -28,15 +31,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.ownloft.R
+import app.ownloft.data.media.Song
+import app.ownloft.ui.components.SongArtwork
 import app.ownloft.playback.PlayerConnection
 import app.ownloft.playback.PlayerUiState
 import kotlinx.coroutines.delay
 
-/** Mini leitor simples (fase 1): titulo, progresso e controlos basicos. */
+/** Mini leitor: capa, titulo, progresso e controlos basicos. Toque para abrir o ecra de reproducao. */
 @Composable
 fun MiniPlayer(
     state: PlayerUiState,
+    song: Song?,
     connection: PlayerConnection,
+    onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var positionMs by remember { mutableLongStateOf(0L) }
@@ -49,7 +56,9 @@ fun MiniPlayer(
     }
 
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 3.dp,
     ) {
@@ -61,11 +70,11 @@ fun MiniPlayer(
                 )
             }
             Row(
-                modifier = Modifier
-                    .navigationBarsPadding()
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                SongArtwork(song, Modifier.size(44.dp), corner = 8.dp, sizePx = 132)
+                Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = state.title ?: stringResource(R.string.nothing_playing),
