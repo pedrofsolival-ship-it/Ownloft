@@ -40,10 +40,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ownloft.R
 import app.ownloft.playback.PlayerConnection
 import app.ownloft.ui.OwnloftViewModel
+import app.ownloft.ui.components.AddMusicActions
 import app.ownloft.ui.components.PlaylistArtwork
 import app.ownloft.ui.components.PlaylistEditDialog
 import app.ownloft.ui.components.SongActions
 import app.ownloft.ui.components.SongArtwork
+import app.ownloft.ui.components.SongMenuAction
 import app.ownloft.ui.nav.Routes
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,6 +73,7 @@ fun LibraryScreen(
         R.string.playlists,
     )
     val unknownArtist = stringResource(R.string.unknown_artist)
+    val removeLabel = stringResource(R.string.remove_from_library)
     val listColors = ListItemDefaults.colors(containerColor = Color.Transparent)
 
     Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding())) {
@@ -90,6 +93,10 @@ fun LibraryScreen(
                     actions = actions,
                     contentPadding = listPadding,
                     emptyText = stringResource(R.string.songs_empty),
+                    header = { AddMusicActions(vm) },
+                    extraActionsFor = { song ->
+                        if (song.id < 0) listOf(SongMenuAction(removeLabel) { vm.removeImported(song) }) else emptyList()
+                    },
                 )
 
                 1 -> LazyColumn(contentPadding = listPadding) {

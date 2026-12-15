@@ -106,4 +106,29 @@
         <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d minutos</item>
     </plurals>
+    <string name="permission_continue_without">Escolher ficheiros ou pastas em vez disso</string>
+    <string name="library_empty_title">A sua biblioteca está vazia</string>
+    <string name="import_title">Adicionar músicas do telemóvel</string>
+    <string name="import_hint">Procure ficheiros ou pastas no armazenamento. Os ficheiros não são copiados nem alterados.</string>
+    <string name="import_files">Ficheiros</string>
+    <string name="import_folder">Pasta</string>
+    <string name="import_working">A procurar e a ler músicas…</string>
+    <string name="import_nothing">Nenhuma música nova encontrada.</string>
+    <string name="library_refresh">Atualizar biblioteca</string>
+    <string name="remove_from_library">Remover da biblioteca</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d música adicionada</item>
+        <item quantity="many">%1$d músicas adicionadas</item>
+        <item quantity="other">%1$d músicas adicionadas</item>
+    </plurals>
+    <plurals name="import_duplicates">
+        <item quantity="one">%1$d já existente</item>
+        <item quantity="many">%1$d já existentes</item>
+        <item quantity="other">%1$d já existentes</item>
+    </plurals>
+    <plurals name="import_failed">
+        <item quantity="one">%1$d ficheiro não pôde ser lido</item>
+        <item quantity="many">%1$d ficheiros não puderam ser lidos</item>
+        <item quantity="other">%1$d ficheiros não puderam ser lidos</item>
+    </plurals>
 </resources>

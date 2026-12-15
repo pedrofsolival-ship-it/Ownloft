@@ -102,4 +102,26 @@
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
     </plurals>
+    <string name="permission_continue_without">Choose files or folders instead</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="import_title">Add music from your phone</string>
+    <string name="import_hint">Browse files or folders in your storage. Files are not copied or changed.</string>
+    <string name="import_files">Files</string>
+    <string name="import_folder">Folder</string>
+    <string name="import_working">Looking for and reading music…</string>
+    <string name="import_nothing">No new music found.</string>
+    <string name="library_refresh">Refresh library</string>
+    <string name="remove_from_library">Remove from library</string>
+    <plurals name="import_added">
+        <item quantity="one">%1$d song added</item>
+        <item quantity="other">%1$d songs added</item>
+    </plurals>
+    <plurals name="import_duplicates">
+        <item quantity="one">%1$d already added</item>
+        <item quantity="other">%1$d already added</item>
+    </plurals>
+    <plurals name="import_failed">
+        <item quantity="one">%1$d file could not be read</item>
+        <item quantity="other">%1$d files could not be read</item>
+    </plurals>
 </resources>

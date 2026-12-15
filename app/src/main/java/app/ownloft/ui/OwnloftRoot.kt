@@ -3,6 +3,10 @@ package app.ownloft.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -28,11 +32,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -74,6 +82,8 @@ fun OwnloftRoot(container: AppContainer) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(AudioPermission.isGranted(context)) }
     var denied by remember { mutableStateOf(false) }
+    // Permite usar a app so com ficheiros e pastas escolhidos manualmente (sem permissao de audio).
+    var continueWithout by rememberSaveable { mutableStateOf(false) }
 
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         granted = ok
@@ -86,15 +96,17 @@ fun OwnloftRoot(container: AppContainer) {
         onPauseOrDispose { }
     }
 
+    LaunchedEffect(Unit) { container.libraryRepository.start() }
     LaunchedEffect(granted) {
         if (granted) container.libraryRepository.refresh()
     }
 
-    if (!granted) {
+    if (!granted && !continueWithout) {
         Scaffold { padding ->
             PermissionScreen(
                 denied = denied,
                 onRequest = { launcher.launch(AudioPermission.name) },
+                onContinueWithout = { continueWithout = true },
                 modifier = Modifier.padding(padding),
             )
         }
@@ -117,6 +129,18 @@ fun OwnloftRoot(container: AppContainer) {
     // Dialogos partilhados: adicionar a playlist (e criar playlist a partir dai).
     var pendingAdd by remember { mutableStateOf<List<Song>?>(null) }
     var creatingWith by remember { mutableStateOf<List<Song>?>(null) }
+    LaunchedEffect(vm) {
+        val res = context.resources
+        vm.importResults.collect { r ->
+            val parts = buildList {
+                if (r.added > 0) add(res.getQuantityString(R.plurals.import_added, r.added, r.added))
+                if (r.duplicates > 0) add(res.getQuantityString(R.plurals.import_duplicates, r.duplicates, r.duplicates))
+                if (r.failed > 0) add(res.getQuantityString(R.plurals.import_failed, r.failed, r.failed))
+                if (isEmpty()) add(res.getString(R.string.import_nothing))
+            }
+            snackbar.showSnackbar(parts.joinToString(" · "))
+        }
+    }
     val addedMessage = stringResource(R.string.added_to_playlist)
     val queuedMessage = stringResource(R.string.added_to_queue)
 
@@ -170,7 +194,22 @@ fun OwnloftRoot(container: AppContainer) {
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
                 TopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = {
+                        if (route == Routes.HOME) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.Icon(
+                                    painter = painterResource(R.drawable.ic_logo),
+                                    contentDescription = null,
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.height(28.dp).width(24.dp),
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        } else {
+                            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    },
                     navigationIcon = {
                         if (!isTopLevel) {
                             IconButton(onClick = { nav.popBackStack() }) {

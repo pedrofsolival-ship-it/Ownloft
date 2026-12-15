@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" width="120" alt="Ownloft logo"></p>
+
 # Ownloft
 
 **Português** | [English](#english)
@@ -13,6 +15,7 @@ Leitor de música para Android que funciona **100% offline** com os ficheiros de
 | Área | O que inclui |
 |---|---|
 | Biblioteca | Músicas, álbuns, artistas e pastas lidos do MediaStore, com atualização automática |
+| Adicionar músicas | Procurar ficheiros ou pastas inteiras no armazenamento do telemóvel com o seletor do sistema (sem copiar nem alterar nada, e sem precisar da permissão de áudio) |
 | Pesquisa | Por título, artista, álbum e playlist, sem distinguir acentos nem maiúsculas |
 | Playlists | Criar, renomear, descrever, apagar, adicionar, remover e reordenar músicas |
 | Playlists personalizáveis | Imagem própria (capa e fundo desfocado), música que toca sempre primeiro, aleatório, repetir tudo, repetir uma, ordenação (manual, título, artista, data) |
@@ -37,7 +40,8 @@ O artefacto `ownloft-release-unsigned-apk` é a versão otimizada, por assinar, 
 
 ## Testar em modo de avião
 
-1. Ative o modo de avião e abra a Ownloft; aceite a permissão de acesso às músicas.
+1. Ative o modo de avião e abra a Ownloft; aceite a permissão de acesso às músicas (ou escolha "Escolher ficheiros ou pastas em vez disso").
+   Se faltar alguma música, use **Biblioteca > Músicas > Ficheiros / Pasta** para a procurar no armazenamento.
 2. Confirme que as músicas, álbuns, artistas e pastas aparecem.
 3. Toque numa música, bloqueie o ecrã e use os controlos do ecrã bloqueado e da notificação.
 4. Reproduza um álbum gravado sem pausas (por exemplo, um álbum ao vivo) e confirme que não há silêncio entre faixas.
@@ -76,6 +80,7 @@ Music player for Android that works **100% offline** with the audio files stored
 | Area | Included |
 |---|---|
 | Library | Songs, albums, artists and folders from MediaStore, refreshed automatically |
+| Add music | Browse files or whole folders in the phone storage with the system picker (nothing is copied or changed, and the audio permission is not required) |
 | Search | By title, artist, album and playlist, ignoring accents and case |
 | Playlists | Create, rename, describe, delete, add, remove and reorder songs |
 | Customisable playlists | Own image (cover and blurred background), song that always plays first, shuffle, repeat all, repeat one, sort order (manual, title, artist, date) |

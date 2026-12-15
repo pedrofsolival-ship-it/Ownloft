@@ -35,7 +35,13 @@ class MediaStoreRepository(private val context: Context) {
             add(MediaStore.Audio.Media.DATA)
         }.toTypedArray()
 
-        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        // Musicas assinaladas como tal, mais ficheiros de audio comuns (por exemplo descarregados)
+        // que o sistema nao marcou como musica, excluindo toques, notificacoes, alarmes e clipes curtos.
+        val selection = "(${MediaStore.Audio.Media.IS_MUSIC} != 0 OR (" +
+            "${MediaStore.Audio.Media.IS_RINGTONE} = 0 AND " +
+            "${MediaStore.Audio.Media.IS_NOTIFICATION} = 0 AND " +
+            "${MediaStore.Audio.Media.IS_ALARM} = 0 AND " +
+            "${MediaStore.Audio.Media.DURATION} >= 30000))"
         val sortOrder = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
 
         val songs = ArrayList<Song>()

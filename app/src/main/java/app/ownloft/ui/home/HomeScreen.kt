@@ -1,6 +1,7 @@
 package app.ownloft.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,12 +27,14 @@ import app.ownloft.R
 import app.ownloft.data.media.Song
 import app.ownloft.playback.PlayerConnection
 import app.ownloft.ui.OwnloftViewModel
+import app.ownloft.ui.components.AddMusicActions
 import app.ownloft.ui.components.PlaylistArtwork
 import app.ownloft.ui.components.SectionHeader
 import app.ownloft.ui.components.SongArtwork
 import app.ownloft.ui.components.Tile
 import app.ownloft.ui.components.TileRow
 import app.ownloft.ui.nav.Routes
+import app.ownloft.ui.permission.AudioPermission
 
 @Composable
 fun HomeScreen(
@@ -40,6 +44,8 @@ fun HomeScreen(
     contentPadding: PaddingValues,
 ) {
     val library by vm.library.collectAsStateWithLifecycle()
+    val loaded by vm.libraryLoaded.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val recent by vm.recent.collectAsStateWithLifecycle()
     val mostPlayed by vm.mostPlayed.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
@@ -82,6 +88,19 @@ fun HomeScreen(
                 ) {
                     Icon(Icons.Rounded.Favorite, null)
                     Text(stringResource(R.string.favorites), modifier = Modifier.padding(start = 6.dp))
+                }
+            }
+        }
+
+        if (library.songs.isEmpty() && (loaded || !AudioPermission.isGranted(context))) {
+            item(key = "empty") {
+                Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text(
+                        stringResource(R.string.library_empty_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                    AddMusicActions(vm)
                 }
             }
         }

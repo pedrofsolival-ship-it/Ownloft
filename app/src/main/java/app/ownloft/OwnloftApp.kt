@@ -1,8 +1,10 @@
 package app.ownloft
 
 import android.app.Application
+import app.ownloft.data.db.ImportsDatabase
 import app.ownloft.data.db.OwnloftDatabase
 import app.ownloft.data.library.CoverStore
+import app.ownloft.data.library.ImportedTracksRepository
 import app.ownloft.data.library.LibraryRepository
 import app.ownloft.data.library.PlaylistRepository
 import app.ownloft.data.library.StatsRepository
@@ -37,7 +39,9 @@ class AppContainer(app: Application) {
     private val database = OwnloftDatabase.create(app)
     val settings = SettingsStore(app)
     val mediaStoreRepository = MediaStoreRepository(app)
-    val libraryRepository = LibraryRepository(mediaStoreRepository, app.contentResolver, appScope)
+    private val importsDatabase = ImportsDatabase.create(app)
+    val importedTracks = ImportedTracksRepository(app, importsDatabase.importedTrackDao())
+    val libraryRepository = LibraryRepository(mediaStoreRepository, app.contentResolver, appScope, importedTracks)
     val coverStore = CoverStore(app)
     val playlistRepository = PlaylistRepository(database.playlistDao(), coverStore)
     val statsRepository = StatsRepository(database.favoriteDao(), database.playEventDao())

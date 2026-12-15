@@ -9,13 +9,16 @@ import app.ownloft.data.db.PlaylistSongEntity
 import app.ownloft.data.db.PlaylistSummary
 import app.ownloft.data.library.Album
 import app.ownloft.data.library.Artist
+import app.ownloft.data.library.ImportResult
 import app.ownloft.data.library.Library
 import app.ownloft.data.library.PlaylistOrdering
 import app.ownloft.data.library.TextNormalizer
 import app.ownloft.data.media.Song
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -86,6 +89,43 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
     // ------------------------------------------------------------------ biblioteca
 
     fun refreshLibrary() = c.libraryRepository.refresh()
+
+    // ------------------------------------------------------------------ importar musicas
+
+    private val _importing = MutableStateFlow(false)
+    /** Verdadeiro enquanto ficheiros ou pastas estao a ser lidos. */
+    val importing: StateFlow<Boolean> = _importing.asStateFlow()
+
+    private val _importResults = MutableSharedFlow<ImportResult>(extraBufferCapacity = 4)
+    val importResults: SharedFlow<ImportResult> = _importResults
+
+    /** Adiciona ficheiros de audio escolhidos no seletor de ficheiros do sistema. */
+    fun importFiles(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        runImport { c.importedTracks.importFiles(uris) }
+    }
+
+    /** Procura musicas numa pasta escolhida (incluindo subpastas). */
+    fun importFolder(uri: Uri) {
+        runImport { c.importedTracks.importFolder(uri) }
+    }
+
+    /** Remove da biblioteca uma musica adicionada manualmente (o ficheiro nao e apagado). */
+    fun removeImported(song: Song) {
+        viewModelScope.launch { c.importedTracks.remove(song) }
+    }
+
+    private fun runImport(block: suspend () -> ImportResult) {
+        if (_importing.value) return
+        viewModelScope.launch {
+            _importing.value = true
+            try {
+                _importResults.tryEmit(block())
+            } finally {
+                _importing.value = false
+            }
+        }
+    }
 
     fun toggleFavorite(songId: Long) {
         viewModelScope.launch { c.statsRepository.toggleFavorite(songId) }

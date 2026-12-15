@@ -28,6 +28,7 @@ import app.ownloft.data.media.Song
 import app.ownloft.playback.PlayerConnection
 import app.ownloft.ui.components.SongActions
 import app.ownloft.ui.components.SongItem
+import app.ownloft.ui.components.SongMenuAction
 
 /** Lista de faixas generica (album, artista, pasta, favoritos, recentes, mais ouvidas). */
 @Composable
@@ -41,6 +42,7 @@ fun SongListScreen(
     header: (@Composable () -> Unit)? = null,
     supportingFor: ((Song) -> String?)? = null,
     emptyText: String? = null,
+    extraActionsFor: (Song) -> List<SongMenuAction> = { emptyList() },
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
         if (header != null) item(key = "header") { header() }
@@ -82,6 +84,7 @@ fun SongListScreen(
                 onClick = { player.playSongs(songs, index) },
                 actions = actions,
                 supporting = supportingFor?.invoke(song),
+                extraActions = extraActionsFor(song),
             )
         }
     }

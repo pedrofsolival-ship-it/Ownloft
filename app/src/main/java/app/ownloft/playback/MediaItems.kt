@@ -1,5 +1,6 @@
 package app.ownloft.playback
 
+import android.net.Uri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import app.ownloft.data.media.MediaStoreRepository
@@ -20,7 +21,7 @@ fun Song.toMediaItem(): MediaItem =
                 .setTitle(title)
                 .setArtist(artist)
                 .setAlbumTitle(album)
-                .setArtworkUri(albumArtUri)
+                .setArtworkUri(albumArtUri.takeIf { it != Uri.EMPTY })
                 .setIsPlayable(true)
                 .setIsBrowsable(false)
                 .build(),
