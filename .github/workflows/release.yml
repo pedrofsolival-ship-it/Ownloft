@@ -1,0 +1,81 @@
+name: Publicar release
+
+# Execucao manual: separador Actions > "Publicar release" > Run workflow.
+# Compila a etiqueta indicada e publica (ou atualiza) a release com o APK instalavel.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Etiqueta ja existente a publicar, por exemplo v1.1.0"
+        required: true
+        default: "v1.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validar a etiqueta
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Etiqueta invalida: use o formato v1.2.3"
+            exit 1
+          fi
+
+      # Notas e fluxo: versao atual do ramo. Codigo: exatamente a etiqueta pedida.
+      - uses: actions/checkout@v4
+        with:
+          path: meta
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          path: src
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          build-root-directory: src
+
+      - name: Compilar o APK
+        working-directory: src
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verificar que o APK nao pede acesso a rede
+        run: |
+          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
+          "$AAPT2" dump permissions src/app/build/outputs/apk/debug/app-debug.apk | tee permissions.txt
+          if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" permissions.txt; then
+            echo "::error::O APK declara permissoes de rede."
+            exit 1
+          fi
+
+      - name: Preparar APK e notas
+        run: |
+          VERSION="${TAG#v}"
+          cp src/app/build/outputs/apk/debug/app-debug.apk "Ownloft-$VERSION.apk"
+          SHA="$(sha256sum "Ownloft-$VERSION.apk" | cut -d' ' -f1)"
+          NOTES="meta/docs/release-$TAG.md"
+          if [ -f "$NOTES" ]; then cp "$NOTES" notes.md; else printf 'Ownloft %s\n' "$VERSION" > notes.md; fi
+          printf '\nSHA-256 / SHA-256 do APK / of the APK: `%s`\n' "$SHA" >> notes.md
+
+      - name: Publicar a release
+        run: |
+          VERSION="${TAG#v}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Ownloft $VERSION" --notes-file notes.md
+            gh release upload "$TAG" "Ownloft-$VERSION.apk" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "Ownloft-$VERSION.apk" --repo "$GITHUB_REPOSITORY" \
+              --title "Ownloft $VERSION" --notes-file notes.md --verify-tag
+          fi
