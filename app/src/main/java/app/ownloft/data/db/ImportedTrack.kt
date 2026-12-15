@@ -54,7 +54,7 @@ interface ImportedTrackDao {
  * Base de dados propria para as musicas importadas, separada da base das playlists:
  * assim o esquema das playlists, favoritos e historico fica intacto.
  */
-@Database(entities = [ImportedTrackEntity::class], version = 1, exportSchema = true)
+@Database(entities = [ImportedTrackEntity::class], version = 1, exportSchema = false)
 abstract class ImportsDatabase : RoomDatabase() {
     abstract fun importedTrackDao(): ImportedTrackDao
 

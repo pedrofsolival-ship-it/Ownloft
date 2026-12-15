@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [PlaylistEntity::class, PlaylistSongEntity::class, FavoriteEntity::class, PlayEventEntity::class],
     version = 1,
-    exportSchema = true,
+    exportSchema = false,
 )
 abstract class OwnloftDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
