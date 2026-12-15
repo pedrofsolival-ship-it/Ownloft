@@ -124,4 +124,9 @@
         <item quantity="one">%1$d file could not be read</item>
         <item quantity="other">%1$d files could not be read</item>
     </plurals>
+    <string name="update_app">Update the app</string>
+    <string name="update_installed_version">Installed version: %1$s</string>
+    <string name="update_steps">Opens the project page in your browser. There, in the Actions tab, open the latest run, download the ownloft-debug-apk file and install it over the current app. Ownloft still has no Internet access: the browser does the download.</string>
+    <string name="update_open">Open in browser</string>
+    <string name="update_no_browser">No browser was found on this phone.</string>
 </resources>

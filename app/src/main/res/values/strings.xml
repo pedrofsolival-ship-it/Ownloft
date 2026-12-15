@@ -131,4 +131,9 @@
         <item quantity="many">%1$d ficheiros não puderam ser lidos</item>
         <item quantity="other">%1$d ficheiros não puderam ser lidos</item>
     </plurals>
+    <string name="update_app">Atualizar a app</string>
+    <string name="update_installed_version">Versão instalada: %1$s</string>
+    <string name="update_steps">Abre a página do projeto no navegador. Aí, no separador Actions, abra a execução mais recente, descarregue o ficheiro ownloft-debug-apk e instale-o por cima. A Ownloft continua sem acesso à Internet: a descarga é feita pelo navegador.</string>
+    <string name="update_open">Abrir no navegador</string>
+    <string name="update_no_browser">Não foi encontrado nenhum navegador neste telemóvel.</string>
 </resources>

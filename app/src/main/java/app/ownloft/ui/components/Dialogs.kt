@@ -185,3 +185,28 @@ fun ConfirmDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+/**
+ * Atualizar a app: abre a pagina do projeto no navegador, onde se descarrega o APK novo.
+ * A Ownloft continua sem acesso a Internet; quem descarrega e o navegador.
+ */
+@Composable
+fun UpdateAppDialog(
+    versionName: String,
+    onDismiss: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.update_app)) },
+        text = {
+            Column {
+                Text(stringResource(R.string.update_installed_version, versionName), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.update_steps))
+            }
+        },
+        confirmButton = { TextButton(onClick = onOpen) { Text(stringResource(R.string.update_open)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}

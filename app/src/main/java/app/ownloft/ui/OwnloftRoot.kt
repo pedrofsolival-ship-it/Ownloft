@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,6 +62,7 @@ import app.ownloft.ui.components.AddToPlaylistDialog
 import app.ownloft.ui.components.LocalArtworkLoader
 import app.ownloft.ui.components.PlaylistEditDialog
 import app.ownloft.ui.components.SongActions
+import app.ownloft.ui.components.UpdateAppDialog
 import app.ownloft.ui.home.HomeScreen
 import app.ownloft.ui.library.LibraryScreen
 import app.ownloft.ui.library.SongListScreen
@@ -141,6 +143,8 @@ fun OwnloftRoot(container: AppContainer) {
             snackbar.showSnackbar(parts.joinToString(" · "))
         }
     }
+    var showUpdate by rememberSaveable { mutableStateOf(false) }
+    val noBrowserMessage = stringResource(R.string.update_no_browser)
     val addedMessage = stringResource(R.string.added_to_playlist)
     val queuedMessage = stringResource(R.string.added_to_queue)
 
@@ -214,6 +218,13 @@ fun OwnloftRoot(container: AppContainer) {
                         if (!isTopLevel) {
                             IconButton(onClick = { nav.popBackStack() }) {
                                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back))
+                            }
+                        }
+                    },
+                    actions = {
+                        if (route == Routes.HOME) {
+                            IconButton(onClick = { showUpdate = true }) {
+                                Icon(Icons.Rounded.SystemUpdate, stringResource(R.string.update_app))
                             }
                         }
                     },
@@ -325,6 +336,23 @@ fun OwnloftRoot(container: AppContainer) {
             }
         }
 
+        if (showUpdate) {
+            UpdateAppDialog(
+                versionName = appVersionName(context),
+                onDismiss = { showUpdate = false },
+                onOpen = {
+                    showUpdate = false
+                    val opened = runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AppLinks.PROJECT_PAGE))
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }.isSuccess
+                    if (!opened) scope.launch { snackbar.showSnackbar(noBrowserMessage) }
+                },
+            )
+        }
+
         pendingAdd?.let { songs ->
             AddToPlaylistDialog(
                 playlists = playlists,
@@ -379,3 +407,19 @@ private fun DetailSongs(
         emptyText = emptyText,
     )
 }
+
+/** Ligacoes externas abertas pelo navegador do sistema (a app em si nao usa a rede). */
+object AppLinks {
+    const val PROJECT_PAGE = "https://github.com/pedrofsolival-ship-it/Ownloft"
+}
+
+@Suppress("DEPRECATION")
+private fun appVersionName(context: android.content.Context): String = runCatching {
+    val pm = context.packageManager
+    val info = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+    } else {
+        pm.getPackageInfo(context.packageName, 0)
+    }
+    info.versionName
+}.getOrNull() ?: "?"
