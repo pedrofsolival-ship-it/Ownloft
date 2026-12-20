@@ -137,6 +137,7 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
     private var failedSoFar = 0
     private var remainingToDelete: List<Song> = emptyList()
     private var systemDeletesAll = false
+    private var laterToDelete: List<Song> = emptyList()
 
     /** Apaga os ficheiros do telemovel. So deve ser chamado depois de o utilizador confirmar. */
     fun deleteFromDevice(songs: List<Song>) {
@@ -151,13 +152,15 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
     fun onDeleteUserActionResult(accepted: Boolean) {
         if (!deleteRunning) return
         val remaining = remainingToDelete
+        val later = laterToDelete
         remainingToDelete = emptyList()
+        laterToDelete = emptyList()
         viewModelScope.launch {
             when {
                 !accepted -> finishDelete(cancelled = true)
                 systemDeletesAll -> {
                     deletedSoFar += remaining
-                    finishDelete(cancelled = false)
+                    if (later.isEmpty()) finishDelete(cancelled = false) else handleDeleteStep(c.deviceDeleter.step(later))
                 }
                 else -> handleDeleteStep(c.deviceDeleter.step(remaining))
             }
@@ -185,6 +188,7 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
         when {
             step.action != null -> {
                 remainingToDelete = step.remaining
+                laterToDelete = step.later
                 systemDeletesAll = step.systemDeletesAll
                 _deleteEvents.emit(DeleteEvent.UserAction(step.action))
             }
@@ -213,6 +217,7 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
         deletedSoFar.clear()
         failedSoFar = 0
         remainingToDelete = emptyList()
+        laterToDelete = emptyList()
         _deleteEvents.emit(DeleteEvent.Finished(deleted, failed, cancelled))
     }
 

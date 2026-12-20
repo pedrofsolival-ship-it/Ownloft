@@ -16,7 +16,7 @@ Leitor de música para Android que funciona **100% offline** com os ficheiros de
 |---|---|
 | Biblioteca | Músicas, álbuns, artistas e pastas lidos do MediaStore, com atualização automática |
 | Atualizar a app | Botão no Início que abre a página do projeto no navegador para descarregar a versão nova (a app continua sem Internet) |
-| Apagar do telemóvel | No menu de cada música, com confirmação na Ownloft e confirmação do sistema; limpa também playlists, favoritos e fila |
+| Apagar do telemóvel | No menu de cada música ou selecionando várias (toque longo), com confirmação na Ownloft e confirmação do sistema; limpa também playlists, favoritos e fila |
 | Adicionar músicas | Procurar ficheiros ou pastas inteiras no armazenamento do telemóvel com o seletor do sistema (sem copiar nem alterar nada, e sem precisar da permissão de áudio) |
 | Pesquisa | Por título, artista, álbum e playlist, sem distinguir acentos nem maiúsculas |
 | Playlists | Criar, renomear, descrever, apagar, adicionar, remover e reordenar músicas |
@@ -83,7 +83,7 @@ Music player for Android that works **100% offline** with the audio files stored
 |---|---|
 | Library | Songs, albums, artists and folders from MediaStore, refreshed automatically |
 | Update the app | Button on Home that opens the project page in the browser to download the new version (the app itself stays offline) |
-| Delete from phone | In each song's menu, with a confirmation in Ownloft and the system's own confirmation; also cleans playlists, favourites and the queue |
+| Delete from phone | In each song's menu or by selecting several (long press), with a confirmation in Ownloft and the system's own confirmation; also cleans playlists, favourites and the queue |
 | Add music | Browse files or whole folders in the phone storage with the system picker (nothing is copied or changed, and the audio permission is not required) |
 | Search | By title, artist, album and playlist, ignoring accents and case |
 | Playlists | Create, rename, describe, delete, add, remove and reorder songs |

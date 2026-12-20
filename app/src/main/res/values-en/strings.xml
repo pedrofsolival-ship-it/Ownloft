@@ -146,4 +146,11 @@
         <item quantity="one">Delete %1$d song from this phone\'s storage? The files are removed and Ownloft cannot recover them.</item>
         <item quantity="other">Delete %1$d songs from this phone\'s storage? The files are removed and Ownloft cannot recover them.</item>
     </plurals>
+    <string name="action_select">Select</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_cancel_selection">Cancel selection</string>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
 </resources>

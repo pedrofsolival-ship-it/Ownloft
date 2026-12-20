@@ -36,6 +36,8 @@ class DeviceDeleter(
         val remaining: List<Song> = emptyList(),
         val systemDeletesAll: Boolean = false,
         val needsWritePermission: Boolean = false,
+        /** Musicas que ficam para um novo passo depois de o lote atual ser confirmado. */
+        val later: List<Song> = emptyList(),
     )
 
     suspend fun step(songs: List<Song>): Step = withContext(Dispatchers.IO) {
@@ -53,13 +55,23 @@ class DeviceDeleter(
 
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
+                // O sistema recebe no maximo BATCH_SIZE de cada vez; as restantes seguem num passo seguinte.
+                val batch = media.take(BATCH_SIZE)
+                val later = media.drop(BATCH_SIZE)
                 val request = runCatching {
-                    MediaStore.createDeleteRequest(context.contentResolver, media.map { it.uri })
+                    MediaStore.createDeleteRequest(context.contentResolver, batch.map { it.uri })
                 }.getOrNull()
                 if (request == null) {
                     Step(deleted, failed + media.size)
                 } else {
-                    Step(deleted, failed, action = request.intentSender, remaining = media, systemDeletesAll = true)
+                    Step(
+                        deleted,
+                        failed,
+                        action = request.intentSender,
+                        remaining = batch,
+                        systemDeletesAll = true,
+                        later = later,
+                    )
                 }
             }
 
@@ -93,4 +105,8 @@ class DeviceDeleter(
     private fun hasLegacyWritePermission(): Boolean =
         ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
             PackageManager.PERMISSION_GRANTED
+
+    private companion object {
+        const val BATCH_SIZE = 100
+    }
 }

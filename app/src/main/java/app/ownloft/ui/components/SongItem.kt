@@ -1,6 +1,8 @@
 package app.ownloft.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -31,7 +33,8 @@ import app.ownloft.ui.formatDuration
 /** Acao extra num menu de faixa. */
 data class SongMenuAction(val label: String, val onClick: () -> Unit)
 
-/** Linha de uma faixa com menu de acoes. */
+/** Linha de uma faixa com menu de acoes. [onLongClick] serve para iniciar a selecao de varias faixas. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SongItem(
     song: Song,
@@ -44,11 +47,18 @@ fun SongItem(
     supporting: String? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val accent = MaterialTheme.colorScheme.primary
     ListItem(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier.then(
+            if (onLongClick != null) {
+                Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            } else {
+                Modifier.clickable(onClick = onClick)
+            },
+        ),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
             if (leading != null) leading() else SongArtwork(song, Modifier.size(48.dp), sizePx = 144)

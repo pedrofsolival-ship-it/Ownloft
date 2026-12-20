@@ -156,4 +156,12 @@
         <item quantity="many">Apagar %1$d músicas do armazenamento do telemóvel? Os ficheiros são apagados e a Ownloft não os consegue recuperar.</item>
         <item quantity="other">Apagar %1$d músicas do armazenamento do telemóvel? Os ficheiros são apagados e a Ownloft não os consegue recuperar.</item>
     </plurals>
+    <string name="action_select">Selecionar</string>
+    <string name="action_select_all">Selecionar tudo</string>
+    <string name="action_cancel_selection">Cancelar seleção</string>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selecionada</item>
+        <item quantity="many">%1$d selecionadas</item>
+        <item quantity="other">%1$d selecionadas</item>
+    </plurals>
 </resources>
