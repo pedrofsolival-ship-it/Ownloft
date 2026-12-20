@@ -136,4 +136,24 @@
     <string name="update_steps">Abre a página do projeto no navegador. Aí, no separador Actions, abra a execução mais recente, descarregue o ficheiro ownloft-debug-apk e instale-o por cima. A Ownloft continua sem acesso à Internet: a descarga é feita pelo navegador.</string>
     <string name="update_open">Abrir no navegador</string>
     <string name="update_no_browser">Não foi encontrado nenhum navegador neste telemóvel.</string>
+    <string name="action_delete_from_device">Apagar do telemóvel</string>
+    <string name="delete_device_title">Apagar do telemóvel</string>
+    <string name="delete_device_message">Apagar «%1$s» do armazenamento do telemóvel? O ficheiro é apagado e a Ownloft não o consegue recuperar.</string>
+    <string name="delete_device_hint">Se a música veio de «Ficheiros» ou «Pasta» numa versão anterior, volte a adicioná-la.</string>
+    <string name="delete_device_cancelled">Cancelado: nada foi apagado.</string>
+    <plurals name="delete_device_done">
+        <item quantity="one">%1$d música apagada do telemóvel</item>
+        <item quantity="many">%1$d músicas apagadas do telemóvel</item>
+        <item quantity="other">%1$d músicas apagadas do telemóvel</item>
+    </plurals>
+    <plurals name="delete_device_failed">
+        <item quantity="one">%1$d não pôde ser apagada</item>
+        <item quantity="many">%1$d não puderam ser apagadas</item>
+        <item quantity="other">%1$d não puderam ser apagadas</item>
+    </plurals>
+    <plurals name="delete_device_message_many">
+        <item quantity="one">Apagar %1$d música do armazenamento do telemóvel? Os ficheiros são apagados e a Ownloft não os consegue recuperar.</item>
+        <item quantity="many">Apagar %1$d músicas do armazenamento do telemóvel? Os ficheiros são apagados e a Ownloft não os consegue recuperar.</item>
+        <item quantity="other">Apagar %1$d músicas do armazenamento do telemóvel? Os ficheiros são apagados e a Ownloft não os consegue recuperar.</item>
+    </plurals>
 </resources>

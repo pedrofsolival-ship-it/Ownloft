@@ -53,6 +53,13 @@ interface PlaylistDao {
     @Query("SELECT COALESCE(MAX(position), -1) FROM playlist_songs WHERE playlistId = :playlistId")
     suspend fun maxPosition(playlistId: Long): Int
 
+    /** Tira as musicas indicadas de todas as playlists (por exemplo, depois de apagadas do telemovel). */
+    @Query("DELETE FROM playlist_songs WHERE songId IN (:songIds)")
+    suspend fun deleteSongEntries(songIds: List<Long>)
+
+    @Query("UPDATE playlists SET startSongId = NULL WHERE startSongId IN (:songIds)")
+    suspend fun clearStartSongs(songIds: List<Long>)
+
     @Query("UPDATE playlists SET updatedAt = :time WHERE id = :id")
     suspend fun touch(id: Long, time: Long = System.currentTimeMillis())
 
@@ -97,6 +104,9 @@ interface FavoriteDao {
     @Query("DELETE FROM favorites WHERE songId = :songId")
     suspend fun remove(songId: Long)
 
+    @Query("DELETE FROM favorites WHERE songId IN (:songIds)")
+    suspend fun removeAll(songIds: List<Long>)
+
     @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE songId = :songId)")
     suspend fun isFavorite(songId: Long): Boolean
 }
@@ -122,6 +132,9 @@ interface PlayEventDao {
         """,
     )
     fun observeMostPlayed(limit: Int): Flow<List<SongPlayCount>>
+
+    @Query("DELETE FROM play_events WHERE songId IN (:songIds)")
+    suspend fun deleteForSongs(songIds: List<Long>)
 
     @Query("DELETE FROM play_events WHERE playedAt < :before")
     suspend fun deleteOlderThan(before: Long)

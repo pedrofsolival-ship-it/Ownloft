@@ -82,4 +82,25 @@ class DatabaseTest {
         fav.remove(5)
         assertTrue(fav.observeIds().first().isEmpty())
     }
+
+    @Test
+    fun forgettingDeletedSongsCleansEverything() = runTest {
+        val playlists = db.playlistDao()
+        val id = playlists.insertPlaylist(PlaylistEntity(name = "Mix", startSongId = 20))
+        playlists.appendSongs(id, listOf(10, 20, 30))
+        db.favoriteDao().add(FavoriteEntity(songId = 20))
+        db.favoriteDao().add(FavoriteEntity(songId = 30))
+        db.playEventDao().insert(PlayEventEntity(songId = 20))
+        db.playEventDao().insert(PlayEventEntity(songId = 30))
+
+        playlists.deleteSongEntries(listOf(20))
+        playlists.clearStartSongs(listOf(20))
+        db.favoriteDao().removeAll(listOf(20))
+        db.playEventDao().deleteForSongs(listOf(20))
+
+        assertEquals(listOf(10L, 30L), playlists.getEntries(id).map { it.songId })
+        assertNull(playlists.getPlaylist(id)!!.startSongId)
+        assertEquals(listOf(30L), db.favoriteDao().observeIds().first())
+        assertEquals(listOf(30L), db.playEventDao().observeRecent(10).first())
+    }
 }

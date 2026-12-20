@@ -47,7 +47,7 @@ class ImportedTracksRepository(
         for (uri in uris.distinct()) {
             when {
                 uri.toString() in known -> duplicates++
-                !persistRead(uri) -> failed++
+                !persistAccess(uri) -> failed++
                 else -> pending += Candidate(uri, null, FILES_FOLDER)
             }
         }
@@ -58,7 +58,7 @@ class ImportedTracksRepository(
 
     /** Procura recursivamente musicas numa pasta escolhida e importa as que ainda nao existem. */
     suspend fun importFolder(treeUri: Uri): ImportResult = withContext(Dispatchers.IO) {
-        if (!persistRead(treeUri)) return@withContext ImportResult(failed = 1)
+        if (!persistAccess(treeUri)) return@withContext ImportResult(failed = 1)
         val rootId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
             ?: return@withContext ImportResult(failed = 1)
         val rootName = displayName(DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId))
@@ -83,6 +83,17 @@ class ImportedTracksRepository(
         if (song.id >= 0) return
         dao.delete(-song.id)
         runCatching { resolver.releasePersistableUriPermission(song.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+    }
+
+    /**
+     * Apaga o ficheiro do armazenamento do telemovel e tira a musica da biblioteca.
+     * Falha (devolve falso) se a app nao tiver permissao de escrita sobre o ficheiro.
+     */
+    suspend fun deleteFromDevice(song: Song): Boolean = withContext(Dispatchers.IO) {
+        if (song.id >= 0) return@withContext false
+        val deleted = runCatching { DocumentsContract.deleteDocument(resolver, song.uri) }.getOrDefault(false)
+        if (deleted) remove(song)
+        deleted
     }
 
     // ------------------------------------------------------------------ interno
@@ -163,10 +174,20 @@ class ImportedTracksRepository(
         }
     }.getOrNull()
 
-    /** Mantem o acesso ao ficheiro ou pasta depois de a app ser fechada ou o telemovel reiniciado. */
-    private fun persistRead(uri: Uri): Boolean = runCatching {
-        resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }.isSuccess
+    /**
+     * Mantem o acesso ao ficheiro ou pasta depois de a app ser fechada ou o telemovel reiniciado.
+     * Pede leitura e escrita (a escrita so e usada se o utilizador mandar apagar); se o fornecedor
+     * so permitir leitura, fica so a leitura.
+     */
+    private fun persistAccess(uri: Uri): Boolean =
+        runCatching {
+            resolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        }.isSuccess || runCatching {
+            resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }.isSuccess
 
     private fun String?.cleanTag(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 

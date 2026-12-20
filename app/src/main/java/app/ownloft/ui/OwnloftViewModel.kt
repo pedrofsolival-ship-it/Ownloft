@@ -1,5 +1,6 @@
 package app.ownloft.ui
 
+import android.content.IntentSender
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,6 +28,17 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+
+/** Pedidos da eliminacao de musicas a interface, que tem de falar com o sistema. */
+sealed interface DeleteEvent {
+    /** Mostrar a confirmacao do sistema. */
+    data class UserAction(val sender: IntentSender) : DeleteEvent
+
+    /** Android 8 e 9: pedir a permissao de escrita no armazenamento. */
+    data object NeedsWritePermission : DeleteEvent
+
+    data class Finished(val deleted: Int, val failed: Int, val cancelled: Boolean) : DeleteEvent
+}
 
 /** Faixa de uma playlist com a respetiva entrada (para reordenar e remover). */
 data class PlaylistTrack(val entry: PlaylistSongEntity, val song: Song)
@@ -113,6 +125,95 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
     /** Remove da biblioteca uma musica adicionada manualmente (o ficheiro nao e apagado). */
     fun removeImported(song: Song) {
         viewModelScope.launch { c.importedTracks.remove(song) }
+    }
+
+    // ------------------------------------------------------------------ apagar do telemovel
+
+    private val _deleteEvents = MutableSharedFlow<DeleteEvent>(extraBufferCapacity = 8)
+    val deleteEvents: SharedFlow<DeleteEvent> = _deleteEvents
+
+    private var deleteRunning = false
+    private val deletedSoFar = ArrayList<Song>()
+    private var failedSoFar = 0
+    private var remainingToDelete: List<Song> = emptyList()
+    private var systemDeletesAll = false
+
+    /** Apaga os ficheiros do telemovel. So deve ser chamado depois de o utilizador confirmar. */
+    fun deleteFromDevice(songs: List<Song>) {
+        if (songs.isEmpty() || deleteRunning) return
+        deleteRunning = true
+        deletedSoFar.clear()
+        failedSoFar = 0
+        viewModelScope.launch { handleDeleteStep(c.deviceDeleter.step(songs)) }
+    }
+
+    /** Resposta ao pedido de confirmacao do sistema. */
+    fun onDeleteUserActionResult(accepted: Boolean) {
+        if (!deleteRunning) return
+        val remaining = remainingToDelete
+        remainingToDelete = emptyList()
+        viewModelScope.launch {
+            when {
+                !accepted -> finishDelete(cancelled = true)
+                systemDeletesAll -> {
+                    deletedSoFar += remaining
+                    finishDelete(cancelled = false)
+                }
+                else -> handleDeleteStep(c.deviceDeleter.step(remaining))
+            }
+        }
+    }
+
+    /** Resposta ao pedido de permissao de escrita (Android 8 e 9). */
+    fun onWritePermissionResult(granted: Boolean) {
+        if (!deleteRunning) return
+        val remaining = remainingToDelete
+        remainingToDelete = emptyList()
+        viewModelScope.launch {
+            if (granted) {
+                handleDeleteStep(c.deviceDeleter.step(remaining))
+            } else {
+                failedSoFar += remaining.size
+                finishDelete(cancelled = false)
+            }
+        }
+    }
+
+    private suspend fun handleDeleteStep(step: app.ownloft.data.library.DeviceDeleter.Step) {
+        deletedSoFar += step.deleted
+        failedSoFar += step.failed
+        when {
+            step.action != null -> {
+                remainingToDelete = step.remaining
+                systemDeletesAll = step.systemDeletesAll
+                _deleteEvents.emit(DeleteEvent.UserAction(step.action))
+            }
+
+            step.needsWritePermission -> {
+                remainingToDelete = step.remaining
+                _deleteEvents.emit(DeleteEvent.NeedsWritePermission)
+            }
+
+            else -> finishDelete(cancelled = false)
+        }
+    }
+
+    private suspend fun finishDelete(cancelled: Boolean) {
+        val ids = deletedSoFar.map { it.id }
+        val deleted = ids.size
+        val failed = failedSoFar
+        // Limpa tudo o que ainda apontava para as musicas apagadas.
+        c.playlistRepository.forgetSongs(ids)
+        c.statsRepository.forgetSongs(ids)
+        if (ids.isNotEmpty()) {
+            c.playerConnection.removeSongsFromQueue(ids.map { it.toString() }.toSet())
+            c.libraryRepository.refresh()
+        }
+        deleteRunning = false
+        deletedSoFar.clear()
+        failedSoFar = 0
+        remainingToDelete = emptyList()
+        _deleteEvents.emit(DeleteEvent.Finished(deleted, failed, cancelled))
     }
 
     private fun runImport(block: suspend () -> ImportResult) {

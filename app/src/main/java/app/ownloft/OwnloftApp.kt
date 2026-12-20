@@ -4,6 +4,7 @@ import android.app.Application
 import app.ownloft.data.db.ImportsDatabase
 import app.ownloft.data.db.OwnloftDatabase
 import app.ownloft.data.library.CoverStore
+import app.ownloft.data.library.DeviceDeleter
 import app.ownloft.data.library.ImportedTracksRepository
 import app.ownloft.data.library.LibraryRepository
 import app.ownloft.data.library.PlaylistRepository
@@ -41,6 +42,7 @@ class AppContainer(app: Application) {
     val mediaStoreRepository = MediaStoreRepository(app)
     private val importsDatabase = ImportsDatabase.create(app)
     val importedTracks = ImportedTracksRepository(app, importsDatabase.importedTrackDao())
+    val deviceDeleter = DeviceDeleter(app, importedTracks)
     val libraryRepository = LibraryRepository(mediaStoreRepository, app.contentResolver, appScope, importedTracks)
     val coverStore = CoverStore(app)
     val playlistRepository = PlaylistRepository(database.playlistDao(), coverStore)

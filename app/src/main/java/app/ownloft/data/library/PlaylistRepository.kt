@@ -47,6 +47,13 @@ class PlaylistRepository(
         if (p?.startSongId == songId) update(p.copy(startSongId = null))
     }
 
+    /** Esquece musicas que ja nao existem (apagadas do telemovel). */
+    suspend fun forgetSongs(songIds: List<Long>) {
+        if (songIds.isEmpty()) return
+        dao.deleteSongEntries(songIds)
+        dao.clearStartSongs(songIds)
+    }
+
     suspend fun reorder(id: Long, orderedEntryIds: List<Long>) = dao.reorder(id, orderedEntryIds)
 
     /** Guarda uma imagem escolhida pelo utilizador como capa/fundo da playlist. */

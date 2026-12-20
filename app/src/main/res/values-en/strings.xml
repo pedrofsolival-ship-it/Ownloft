@@ -129,4 +129,21 @@
     <string name="update_steps">Opens the project page in your browser. There, in the Actions tab, open the latest run, download the ownloft-debug-apk file and install it over the current app. Ownloft still has no Internet access: the browser does the download.</string>
     <string name="update_open">Open in browser</string>
     <string name="update_no_browser">No browser was found on this phone.</string>
+    <string name="action_delete_from_device">Delete from phone</string>
+    <string name="delete_device_title">Delete from phone</string>
+    <string name="delete_device_message">Delete “%1$s” from this phone\'s storage? The file is removed and Ownloft cannot recover it.</string>
+    <string name="delete_device_hint">If the song came from “Files” or “Folder” in an earlier version, add it again.</string>
+    <string name="delete_device_cancelled">Cancelled: nothing was deleted.</string>
+    <plurals name="delete_device_done">
+        <item quantity="one">%1$d song deleted from this phone</item>
+        <item quantity="other">%1$d songs deleted from this phone</item>
+    </plurals>
+    <plurals name="delete_device_failed">
+        <item quantity="one">%1$d could not be deleted</item>
+        <item quantity="other">%1$d could not be deleted</item>
+    </plurals>
+    <plurals name="delete_device_message_many">
+        <item quantity="one">Delete %1$d song from this phone\'s storage? The files are removed and Ownloft cannot recover them.</item>
+        <item quantity="other">Delete %1$d songs from this phone\'s storage? The files are removed and Ownloft cannot recover them.</item>
+    </plurals>
 </resources>

@@ -106,6 +106,10 @@ fun SongItem(
                         extraActions.forEach { extra ->
                             DropdownMenuItem(text = { Text(extra.label) }, onClick = close(extra.onClick))
                         }
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.action_delete_from_device)) },
+                            onClick = close { actions.deleteFromDevice(listOf(song)) },
+                        )
                     }
                 }
             }
@@ -119,4 +123,7 @@ interface SongActions {
     fun addToQueue(songs: List<Song>)
     fun addToPlaylist(songs: List<Song>)
     fun toggleFavorite(songId: Long)
+
+    /** Pede confirmacao e apaga os ficheiros do armazenamento do telemovel. */
+    fun deleteFromDevice(songs: List<Song>)
 }

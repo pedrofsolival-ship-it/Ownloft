@@ -133,6 +133,13 @@ class PlayerConnection(
         if (index in 0 until it.mediaItemCount) it.removeMediaItem(index)
     }
 
+    /** Tira da fila as musicas indicadas (por exemplo, depois de apagadas do telemovel). */
+    fun removeSongsFromQueue(mediaIds: Set<String>) = withController {
+        for (i in it.mediaItemCount - 1 downTo 0) {
+            if (it.getMediaItemAt(i).mediaId in mediaIds) it.removeMediaItem(i)
+        }
+    }
+
     fun moveInQueue(from: Int, to: Int) = withController {
         val count = it.mediaItemCount
         if (from in 0 until count && to in 0 until count && from != to) it.moveMediaItem(from, to)

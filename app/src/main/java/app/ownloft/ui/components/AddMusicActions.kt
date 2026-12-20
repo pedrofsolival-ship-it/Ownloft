@@ -1,7 +1,6 @@
 package app.ownloft.ui.components
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,10 +37,10 @@ import app.ownloft.ui.OwnloftViewModel
 fun AddMusicActions(vm: OwnloftViewModel, modifier: Modifier = Modifier) {
     val importing by vm.importing.collectAsStateWithLifecycle()
 
-    val pickFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val pickFiles = rememberLauncherForActivityResult(PickAudioFiles()) { uris ->
         vm.importFiles(uris)
     }
-    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+    val pickFolder = rememberLauncherForActivityResult(PickAudioFolder()) { uri ->
         if (uri != null) vm.importFolder(uri)
     }
 
@@ -64,7 +63,7 @@ fun AddMusicActions(vm: OwnloftViewModel, modifier: Modifier = Modifier) {
                 Icon(Icons.Rounded.LibraryMusic, null)
                 Text(stringResource(R.string.import_files), modifier = Modifier.padding(start = 6.dp))
             }
-            FilledTonalButton(onClick = { pickFolder.launch(null) }, enabled = !importing) {
+            FilledTonalButton(onClick = { pickFolder.launch(Unit) }, enabled = !importing) {
                 Icon(Icons.Rounded.FolderOpen, null)
                 Text(stringResource(R.string.import_folder), modifier = Modifier.padding(start = 6.dp))
             }
