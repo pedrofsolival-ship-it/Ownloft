@@ -2,6 +2,12 @@ package app.ownloft.ui.components
 
 import android.graphics.Bitmap
 import android.os.Build
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.Favorite
+import app.ownloft.data.media.ArtworkColor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -66,21 +72,26 @@ fun SongArtwork(
     }
 }
 
-/** Capa de uma playlist: imagem escolhida, capa da primeira faixa ou gradiente. */
+/** Capa de uma playlist: imagem escolhida, mosaico de quatro capas, capa unica ou gradiente. */
 @Composable
 fun PlaylistArtwork(
     coverPath: String?,
-    firstSong: Song?,
+    songs: List<Song>,
     modifier: Modifier = Modifier,
-    corner: Dp = 10.dp,
+    corner: Dp = 6.dp,
 ) {
     val custom = rememberFileBitmap(coverPath, 512)
-    if (coverPath != null && custom != null) {
-        ArtworkBox(custom, modifier, corner) {}
-    } else if (firstSong != null) {
-        SongArtwork(firstSong, modifier, corner)
-    } else {
-        Box(
+    when {
+        coverPath != null && custom != null -> ArtworkBox(custom, modifier, corner) {}
+        songs.size >= 4 -> Column(modifier.clip(RoundedCornerShape(corner))) {
+            listOf(songs.take(2), songs.subList(2, 4)).forEach { pair ->
+                Row(Modifier.weight(1f)) {
+                    pair.forEach { SongArtwork(it, Modifier.weight(1f).fillMaxHeight(), corner = 0.dp, sizePx = 160) }
+                }
+            }
+        }
+        songs.isNotEmpty() -> SongArtwork(songs.first(), modifier, corner, sizePx = 320)
+        else -> Box(
             modifier
                 .clip(RoundedCornerShape(corner))
                 .background(Brush.linearGradient(listOf(OwnloftColors.VioletDark, OwnloftColors.Violet))),
@@ -89,6 +100,29 @@ fun PlaylistArtwork(
             Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = null, tint = Color.White)
         }
     }
+}
+
+/** Capa das musicas favoritas: coracao sobre um degrade violeta. */
+@Composable
+fun FavoritesArtwork(modifier: Modifier = Modifier, corner: Dp = 6.dp) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(corner))
+            .background(Brush.linearGradient(listOf(Color(0xFF4B1FD1), OwnloftColors.VioletLight))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Rounded.Favorite, contentDescription = null, tint = Color.White)
+    }
+}
+
+/** Cor de fundo tirada da capa da faixa (violeta escuro quando nao ha capa). */
+@Composable
+fun rememberArtworkColor(song: Song?): Color {
+    val loader = LocalArtworkLoader.current
+    val argb by produceState(ArtworkColor.FALLBACK, song?.albumId) {
+        value = song?.let { loader.artworkColor(it) } ?: ArtworkColor.FALLBACK
+    }
+    return animateColorAsState(Color(argb), label = "artworkColor").value
 }
 
 @Composable

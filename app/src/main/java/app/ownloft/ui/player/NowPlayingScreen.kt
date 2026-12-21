@@ -1,15 +1,15 @@
 package app.ownloft.ui.player
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -33,6 +34,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +46,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +65,7 @@ import app.ownloft.ui.components.BlurredBackdrop
 import app.ownloft.ui.components.SleepTimerDialog
 import app.ownloft.ui.components.SongActions
 import app.ownloft.ui.components.SongArtwork
+import app.ownloft.ui.components.rememberArtworkColor
 import app.ownloft.ui.formatDuration
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
@@ -75,6 +80,7 @@ fun NowPlayingScreen(
     actions: SongActions,
     onOpenQueue: () -> Unit,
     onOpenEqualizer: () -> Unit,
+    onClose: () -> Unit,
     contentPadding: PaddingValues,
 ) {
     val state by player.state.collectAsStateWithLifecycle()
@@ -103,8 +109,11 @@ fun NowPlayingScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        // Fundo: imagem da playlist em reproducao (desfocada), se existir.
+    val tint = rememberArtworkColor(song)
+    val background = MaterialTheme.colorScheme.background
+
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(tint, background)))) {
+        // A imagem da playlist em reproducao (desfocada), se existir, prevalece sobre a cor.
         BlurredBackdrop(playlist?.coverPath)
 
         Column(
@@ -114,27 +123,45 @@ fun NowPlayingScreen(
                 .padding(horizontal = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (playlist != null) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClose) {
+                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.player_close), Modifier.size(32.dp))
+                }
                 Text(
-                    stringResource(R.string.playing_from_playlist, playlist.name),
+                    playlist?.let { stringResource(R.string.playing_from_playlist, it.name) }
+                        ?: stringResource(R.string.now_playing),
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 8.dp),
+                    textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { song?.let { actions.addToPlaylist(listOf(it)) } }, enabled = song != null) {
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.action_add_to_playlist))
+                }
+            }
+            // A capa ocupa o espaco livre; deslizar para baixo fecha o leitor.
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(vertical = 16.dp)
+                    .pointerInput(Unit) {
+                        var total = 0f
+                        detectVerticalDragGestures(
+                            onDragStart = { total = 0f },
+                            onDragEnd = { if (total > 96.dp.toPx()) onClose() },
+                        ) { _, amount -> total += amount }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                SongArtwork(
+                    song,
+                    Modifier.widthIn(max = 420.dp).aspectRatio(1f),
+                    corner = 8.dp,
+                    sizePx = 1024,
                 )
             }
-            Spacer(Modifier.weight(0.5f))
-            SongArtwork(
-                song,
-                Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 420.dp)
-                    .aspectRatio(1f),
-                corner = 24.dp,
-                sizePx = 1024,
-            )
-            Spacer(Modifier.weight(0.5f))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -147,19 +174,16 @@ fun NowPlayingScreen(
                     Text(
                         listOfNotNull(state.artist ?: stringResource(R.string.unknown_artist), state.album).joinToString(" · "),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = Color.White.copy(alpha = 0.7f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                }
-                IconButton(onClick = { song?.let { actions.addToPlaylist(listOf(it)) } }, enabled = song != null) {
-                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, stringResource(R.string.action_add_to_playlist))
                 }
                 IconButton(onClick = { songId?.let(vm::toggleFavorite) }, enabled = songId != null) {
                     Icon(
                         if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         stringResource(if (isFavorite) R.string.action_unfavorite else R.string.action_favorite),
-                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else Color.White,
                     )
                 }
             }
@@ -174,6 +198,11 @@ fun NowPlayingScreen(
                     dragging = false
                 },
                 enabled = state.durationMs > 0,
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.White,
+                    activeTrackColor = Color.White,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.25f),
+                ),
             )
             Row(Modifier.fillMaxWidth()) {
                 Text(
@@ -193,31 +222,31 @@ fun NowPlayingScreen(
                     Icon(
                         Icons.Rounded.Shuffle,
                         stringResource(R.string.mode_shuffle),
-                        tint = if (state.shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (state.shuffle) MaterialTheme.colorScheme.primary else Color.White,
                     )
                 }
                 IconButton(onClick = player::skipToPrevious, modifier = Modifier.size(56.dp)) {
-                    Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.action_previous), Modifier.size(36.dp))
+                    Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.action_previous), Modifier.size(40.dp))
                 }
                 FilledIconButton(
                     onClick = player::togglePlayPause,
-                    modifier = Modifier.size(76.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.size(72.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Color.Black),
                 ) {
                     Icon(
                         if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                         stringResource(if (state.isPlaying) R.string.action_pause else R.string.action_play),
-                        Modifier.size(44.dp),
+                        Modifier.size(42.dp),
                     )
                 }
                 IconButton(onClick = player::skipToNext, modifier = Modifier.size(56.dp), enabled = state.hasNext) {
-                    Icon(Icons.Rounded.SkipNext, stringResource(R.string.action_next), Modifier.size(36.dp))
+                    Icon(Icons.Rounded.SkipNext, stringResource(R.string.action_next), Modifier.size(40.dp))
                 }
                 IconButton(onClick = player::cycleRepeat) {
                     Icon(
                         if (state.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                         stringResource(repeatLabel(state.repeatMode)),
-                        tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (state.repeatMode != Player.REPEAT_MODE_OFF) MaterialTheme.colorScheme.primary else Color.White,
                     )
                 }
             }

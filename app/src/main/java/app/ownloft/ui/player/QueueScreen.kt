@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -29,11 +30,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ownloft.R
+import app.ownloft.data.library.Library
+import app.ownloft.ui.components.SongArtwork
 import app.ownloft.playback.PlayerConnection
 
 /** Fila de reproducao: saltar, remover e mover faixas. */
 @Composable
-fun QueueScreen(player: PlayerConnection, contentPadding: PaddingValues) {
+fun QueueScreen(player: PlayerConnection, library: Library, contentPadding: PaddingValues) {
     val state by player.state.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
     val queue = state.queue
@@ -61,7 +64,12 @@ fun QueueScreen(player: PlayerConnection, contentPadding: PaddingValues) {
                     if (current) {
                         Icon(Icons.Rounded.GraphicEq, null, tint = MaterialTheme.colorScheme.primary)
                     } else {
-                        Text("${item.index + 1}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        SongArtwork(
+                            item.mediaId.toLongOrNull()?.let { library.song(it) },
+                            Modifier.size(44.dp),
+                            corner = 4.dp,
+                            sizePx = 132,
+                        )
                     }
                 },
                 headlineContent = {

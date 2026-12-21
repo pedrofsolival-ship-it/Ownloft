@@ -1,22 +1,27 @@
 package app.ownloft.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
@@ -37,14 +42,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,13 +66,18 @@ import app.ownloft.R
 import app.ownloft.data.media.Song
 import app.ownloft.ui.components.AddToPlaylistDialog
 import app.ownloft.ui.components.ConfirmDialog
+import app.ownloft.ui.components.LocalAddMusic
+import app.ownloft.ui.components.rememberAddMusicPickers
 import app.ownloft.ui.components.LocalArtworkLoader
 import app.ownloft.ui.components.PlaylistEditDialog
 import app.ownloft.ui.components.SongActions
-import app.ownloft.ui.components.UpdateAppDialog
 import app.ownloft.ui.home.HomeScreen
 import app.ownloft.ui.library.LibraryScreen
 import app.ownloft.ui.library.SongListScreen
+import app.ownloft.ui.menu.AppDrawer
+import app.ownloft.ui.menu.CreateSheet
+import app.ownloft.ui.menu.SettingsScreen
+import app.ownloft.ui.menu.StatsScreen
 import app.ownloft.ui.nav.Routes
 import app.ownloft.ui.permission.AudioPermission
 import app.ownloft.ui.permission.PermissionScreen
@@ -180,8 +188,6 @@ fun OwnloftRoot(container: AppContainer) {
         }
     }
 
-    var showUpdate by rememberSaveable { mutableStateOf(false) }
-    val noBrowserMessage = stringResource(R.string.update_no_browser)
     val addedMessage = stringResource(R.string.added_to_playlist)
     val queuedMessage = stringResource(R.string.added_to_queue)
 
@@ -212,20 +218,18 @@ fun OwnloftRoot(container: AppContainer) {
     val topLevel = listOf(
         TopLevel(Routes.HOME, Routes.HOME, R.string.nav_home, Icons.Rounded.Home),
         TopLevel(Routes.SEARCH, Routes.SEARCH, R.string.nav_search, Icons.Rounded.Search),
-        TopLevel(Routes.library(0), "library", R.string.nav_library, Icons.Rounded.LibraryMusic),
+        TopLevel(Routes.library(), "library", R.string.nav_library, Icons.Rounded.LibraryMusic),
     )
     val isTopLevel = route == Routes.HOME || route == Routes.SEARCH || route == Routes.LIBRARY
     val isPlayer = route == Routes.PLAYER
 
     val title: String = when (route) {
-        Routes.HOME -> stringResource(R.string.app_name)
-        Routes.SEARCH -> stringResource(R.string.nav_search)
-        Routes.LIBRARY -> stringResource(R.string.nav_library)
         Routes.ALBUM -> backStack?.arguments?.getLong("id")?.let { library.album(it)?.title } ?: stringResource(R.string.unknown_album)
         Routes.ARTIST -> backStack?.arguments?.getLong("id")?.let { library.artist(it)?.name } ?: stringResource(R.string.unknown_artist)
         Routes.FOLDER -> backStack?.arguments?.getString("path")?.let { library.folder(it)?.name } ?: ""
         Routes.PLAYLIST -> ""
-        Routes.PLAYER -> stringResource(R.string.now_playing)
+        Routes.STATS -> stringResource(R.string.stats)
+        Routes.SETTINGS -> stringResource(R.string.settings)
         Routes.QUEUE -> stringResource(R.string.queue)
         Routes.EQUALIZER -> stringResource(R.string.equalizer)
         Routes.FAVORITES -> stringResource(R.string.favorites)
@@ -234,73 +238,107 @@ fun OwnloftRoot(container: AppContainer) {
         else -> ""
     }
 
-    CompositionLocalProvider(LocalArtworkLoader provides container.artworkLoader) {
+    val covers by vm.playlistCovers.collectAsStateWithLifecycle()
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+    val importing by vm.importing.collectAsStateWithLifecycle()
+    val pickers = rememberAddMusicPickers(vm)
+    val drawer = rememberDrawerState(DrawerValue.Closed)
+    var showCreate by rememberSaveable { mutableStateOf(false) }
+    var newPlaylist by rememberSaveable { mutableStateOf(false) }
+    val openMenu: () -> Unit = { scope.launch { drawer.open() } }
+
+    CompositionLocalProvider(
+        LocalArtworkLoader provides container.artworkLoader,
+        LocalAddMusic provides pickers,
+    ) {
+        ModalNavigationDrawer(
+            drawerState = drawer,
+            gesturesEnabled = drawer.isOpen || isTopLevel,
+            drawerContent = {
+                AppDrawer(
+                    onNavigate = { target ->
+                        scope.launch { drawer.close() }
+                        nav.navigate(target) { launchSingleTop = true }
+                    },
+                    onRefreshLibrary = {
+                        scope.launch { drawer.close() }
+                        vm.refreshLibrary()
+                    },
+                )
+            },
+        ) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbar) },
             topBar = {
-                TopAppBar(
-                    title = {
-                        if (route == Routes.HOME) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                androidx.compose.material3.Icon(
-                                    painter = painterResource(R.drawable.ic_logo),
-                                    contentDescription = null,
-                                    tint = Color.Unspecified,
-                                    modifier = Modifier.height(28.dp).width(24.dp),
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                        } else {
-                            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    },
-                    navigationIcon = {
-                        if (!isTopLevel) {
+                if (!isTopLevel && !isPlayer) {
+                    TopAppBar(
+                        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        navigationIcon = {
                             IconButton(onClick = { nav.popBackStack() }) {
                                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.action_back))
                             }
-                        }
-                    },
-                    actions = {
-                        if (route == Routes.HOME) {
-                            IconButton(onClick = { showUpdate = true }) {
-                                Icon(Icons.Rounded.SystemUpdate, stringResource(R.string.update_app))
-                            }
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = if (route == Routes.PLAYLIST || isPlayer) Color.Transparent else androidx.compose.material3.MaterialTheme.colorScheme.background,
-                    ),
-                )
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = if (route == Routes.PLAYLIST) Color.Transparent else MaterialTheme.colorScheme.background,
+                        ),
+                    )
+                }
             },
             bottomBar = {
-                Column {
-                    if (playerState.currentMediaId != null && !isPlayer) {
-                        MiniPlayer(
-                            state = playerState,
-                            song = playerState.currentMediaId?.toLongOrNull()?.let { library.song(it) },
-                            connection = player,
-                            onOpen = { nav.navigate(Routes.PLAYER) { launchSingleTop = true } },
-                        )
-                    }
-                    if (!isPlayer) {
-                        NavigationBar {
+                if (!isPlayer) {
+                    val background = MaterialTheme.colorScheme.background
+                    Column {
+                        if (importing) LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (playerState.currentMediaId != null) {
+                            val songId = playerState.currentMediaId?.toLongOrNull()
+                            MiniPlayer(
+                                state = playerState,
+                                song = songId?.let { library.song(it) },
+                                isFavorite = songId != null && songId in favoriteIds,
+                                onToggleFavorite = { songId?.let(vm::toggleFavorite) },
+                                connection = player,
+                                onOpen = { nav.navigate(Routes.PLAYER) { launchSingleTop = true } },
+                            )
+                        }
+                        NavigationBar(
+                            containerColor = Color.Transparent,
+                            modifier = Modifier.background(
+                                Brush.verticalGradient(listOf(background.copy(alpha = 0.7f), background)),
+                            ),
+                        ) {
+                            val itemColors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color.White,
+                                selectedTextColor = Color.White,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                indicatorColor = Color.Transparent,
+                            )
                             topLevel.forEach { item ->
-                                val selected = route?.startsWith(item.baseRoute) == true
                                 NavigationBarItem(
-                                    selected = selected,
+                                    selected = route?.startsWith(item.baseRoute) == true,
                                     onClick = {
-                                        nav.navigate(item.route) {
-                                            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                            launchSingleTop = true
-                                            restoreState = true
+                                        if (item.route == Routes.HOME) {
+                                            nav.popBackStack(Routes.HOME, inclusive = false)
+                                        } else {
+                                            nav.navigate(item.route) {
+                                                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
                                         }
                                     },
                                     icon = { Icon(item.icon, null) },
                                     label = { Text(stringResource(item.label)) },
+                                    colors = itemColors,
                                 )
                             }
+                            NavigationBarItem(
+                                selected = false,
+                                onClick = { showCreate = true },
+                                icon = { Icon(Icons.Rounded.Add, null) },
+                                label = { Text(stringResource(R.string.nav_create)) },
+                                colors = itemColors,
+                            )
                         }
                     }
                 }
@@ -308,16 +346,25 @@ fun OwnloftRoot(container: AppContainer) {
         ) { padding ->
             NavHost(navController = nav, startDestination = Routes.HOME) {
                 composable(Routes.HOME) {
-                    HomeScreen(vm, player, { nav.navigate(it) }, padding)
+                    HomeScreen(vm, player, { nav.navigate(it) }, openMenu, padding)
                 }
                 composable(Routes.SEARCH) {
-                    SearchScreen(vm, player, actions, { nav.navigate(it) }, padding)
+                    SearchScreen(vm, player, actions, { nav.navigate(it) }, openMenu, padding)
                 }
                 composable(
                     Routes.LIBRARY,
                     arguments = listOf(navArgument("tab") { type = NavType.IntType; defaultValue = 0 }),
                 ) { entry ->
-                    LibraryScreen(vm, player, actions, entry.arguments?.getInt("tab") ?: 0, { nav.navigate(it) }, padding)
+                    LibraryScreen(
+                        vm = vm,
+                        player = player,
+                        actions = actions,
+                        initialTab = entry.arguments?.getInt("tab") ?: 0,
+                        navigate = { nav.navigate(it) },
+                        onMenu = openMenu,
+                        onCreate = { showCreate = true },
+                        contentPadding = padding,
+                    )
                 }
                 composable(Routes.ALBUM, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
                     val album = library.album(entry.arguments?.getLong("id") ?: -1)
@@ -369,12 +416,44 @@ fun OwnloftRoot(container: AppContainer) {
                         actions = actions,
                         onOpenQueue = { nav.navigate(Routes.QUEUE) },
                         onOpenEqualizer = { nav.navigate(Routes.EQUALIZER) },
+                        onClose = { nav.popBackStack() },
                         contentPadding = padding,
                     )
                 }
-                composable(Routes.QUEUE) { QueueScreen(player, padding) }
+                composable(Routes.QUEUE) { QueueScreen(player, library, padding) }
+                composable(Routes.STATS) { StatsScreen(vm, player, padding) }
+                composable(Routes.SETTINGS) {
+                    SettingsScreen(
+                        padding = padding,
+                        onOpenEqualizer = { nav.navigate(Routes.EQUALIZER) },
+                        onMessage = { scope.launch { snackbar.showSnackbar(it) } },
+                    )
+                }
                 composable(Routes.EQUALIZER) { EqualizerScreen(container.equalizer, padding) }
             }
+        }
+        }
+        BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
+
+        if (showCreate) {
+            CreateSheet(
+                onDismiss = { showCreate = false },
+                onNewPlaylist = { showCreate = false; newPlaylist = true },
+                onPickFiles = { showCreate = false; pickers.pickFiles() },
+                onPickFolder = { showCreate = false; pickers.pickFolder() },
+            )
+        }
+        if (newPlaylist) {
+            PlaylistEditDialog(
+                title = stringResource(R.string.playlist_new),
+                initialName = "",
+                initialDescription = "",
+                onDismiss = { newPlaylist = false },
+                onConfirm = { name, description ->
+                    newPlaylist = false
+                    vm.createPlaylist(name, description) { id -> nav.navigate(Routes.playlist(id)) }
+                },
+            )
         }
 
         confirmDelete?.let { songs ->
@@ -394,26 +473,10 @@ fun OwnloftRoot(container: AppContainer) {
             )
         }
 
-        if (showUpdate) {
-            UpdateAppDialog(
-                versionName = appVersionName(context),
-                onDismiss = { showUpdate = false },
-                onOpen = {
-                    showUpdate = false
-                    val opened = runCatching {
-                        context.startActivity(
-                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(AppLinks.PROJECT_PAGE))
-                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-                        )
-                    }.isSuccess
-                    if (!opened) scope.launch { snackbar.showSnackbar(noBrowserMessage) }
-                },
-            )
-        }
-
         pendingAdd?.let { songs ->
             AddToPlaylistDialog(
                 playlists = playlists,
+                covers = covers,
                 onDismiss = { pendingAdd = null },
                 onPick = { id ->
                     vm.addToPlaylist(id, songs.map { it.id })
@@ -470,14 +533,3 @@ private fun DetailSongs(
 object AppLinks {
     const val PROJECT_PAGE = "https://github.com/pedrofsolival-ship-it/Ownloft"
 }
-
-@Suppress("DEPRECATION")
-private fun appVersionName(context: android.content.Context): String = runCatching {
-    val pm = context.packageManager
-    val info = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-        pm.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
-    } else {
-        pm.getPackageInfo(context.packageName, 0)
-    }
-    info.versionName
-}.getOrNull() ?: "?"

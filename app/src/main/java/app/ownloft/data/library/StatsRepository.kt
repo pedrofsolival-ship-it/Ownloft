@@ -18,9 +18,13 @@ class StatsRepository(
 
     fun mostPlayed(limit: Int = 50): Flow<List<SongPlayCount>> = plays.observeMostPlayed(limit)
 
+    fun allPlayCounts(): Flow<List<SongPlayCount>> = plays.observeAllPlayCounts()
+
     suspend fun setFavorite(songId: Long, favorite: Boolean) {
         if (favorite) favorites.add(FavoriteEntity(songId)) else favorites.remove(songId)
     }
+
+    suspend fun isFavorite(songId: Long): Boolean = favorites.isFavorite(songId)
 
     suspend fun toggleFavorite(songId: Long): Boolean {
         val now = !favorites.isFavorite(songId)

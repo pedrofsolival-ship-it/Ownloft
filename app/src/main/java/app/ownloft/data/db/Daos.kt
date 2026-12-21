@@ -13,12 +13,16 @@ interface PlaylistDao {
 
     @Query(
         """
-        SELECT p.id, p.name, p.description, p.coverPath,
+        SELECT p.id, p.name, p.description, p.coverPath, p.updatedAt,
                (SELECT COUNT(*) FROM playlist_songs s WHERE s.playlistId = p.id) AS songCount
         FROM playlists p ORDER BY p.name COLLATE NOCASE
         """,
     )
     fun observeSummaries(): Flow<List<PlaylistSummary>>
+
+    /** Todas as entradas de todas as playlists (para as capas em mosaico). */
+    @Query("SELECT * FROM playlist_songs ORDER BY playlistId, position")
+    fun observeAllEntries(): Flow<List<PlaylistSongEntity>>
 
     @Query("SELECT * FROM playlists WHERE id = :id")
     fun observePlaylist(id: Long): Flow<PlaylistEntity?>
@@ -132,6 +136,10 @@ interface PlayEventDao {
         """,
     )
     fun observeMostPlayed(limit: Int): Flow<List<SongPlayCount>>
+
+    /** Contagem de todas as faixas ouvidas, sem limite (para as estatisticas). */
+    @Query("SELECT songId, COUNT(*) AS plays FROM play_events GROUP BY songId ORDER BY plays DESC")
+    fun observeAllPlayCounts(): Flow<List<SongPlayCount>>
 
     @Query("DELETE FROM play_events WHERE songId IN (:songIds)")
     suspend fun deleteForSongs(songIds: List<Long>)

@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.ownloft.R
 import app.ownloft.data.db.PlaylistSummary
+import app.ownloft.data.media.Song
 import app.ownloft.playback.SleepTimerState
 import app.ownloft.ui.formatDuration
 
@@ -83,6 +84,7 @@ fun AddToPlaylistDialog(
     onDismiss: () -> Unit,
     onPick: (Long) -> Unit,
     onCreateNew: () -> Unit,
+    covers: Map<Long, List<Song>> = emptyMap(),
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -101,7 +103,7 @@ fun AddToPlaylistDialog(
                     ListItem(
                         modifier = Modifier.clickable { onPick(p.id) },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        leadingContent = { PlaylistArtwork(p.coverPath, null, Modifier.size(40.dp), corner = 8.dp) },
+                        leadingContent = { PlaylistArtwork(p.coverPath, covers[p.id].orEmpty(), Modifier.size(40.dp), corner = 4.dp) },
                         headlineContent = { Text(p.name) },
                         supportingContent = { Text(pluralStringResource(R.plurals.song_count, p.songCount, p.songCount)) },
                     )
