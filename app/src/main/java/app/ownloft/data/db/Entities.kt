@@ -79,4 +79,5 @@ data class PlaylistSummary(
     val description: String,
     val coverPath: String?,
     val songCount: Int,
+    val updatedAt: Long = 0,
 )

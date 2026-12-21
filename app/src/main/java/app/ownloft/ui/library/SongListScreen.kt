@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -17,9 +18,8 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -98,12 +98,15 @@ fun SongListScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
-                FilledTonalButton(onClick = { player.shuffleAll(songs) }, enabled = songs.isNotEmpty()) {
-                    Icon(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle))
+                IconButton(onClick = { player.shuffleAll(songs) }, enabled = songs.isNotEmpty()) {
+                    Icon(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), tint = MaterialTheme.colorScheme.primary)
                 }
-                Button(onClick = { player.playSongs(songs, 0, shuffle = false) }, enabled = songs.isNotEmpty()) {
-                    Icon(Icons.Rounded.PlayArrow, null)
-                    Text(stringResource(R.string.action_play))
+                FilledIconButton(
+                    onClick = { player.playSongs(songs, 0, shuffle = false) },
+                    enabled = songs.isNotEmpty(),
+                    modifier = Modifier.size(52.dp),
+                ) {
+                    Icon(Icons.Rounded.PlayArrow, stringResource(R.string.action_play), Modifier.size(30.dp))
                 }
             }
         }

@@ -2,6 +2,15 @@ package app.ownloft.ui.nav
 
 import android.net.Uri
 
+/** Separadores da Biblioteca, pela ordem em que aparecem. */
+object LibraryTab {
+    const val PLAYLISTS = 0
+    const val ALBUMS = 1
+    const val ARTISTS = 2
+    const val SONGS = 3
+    const val FOLDERS = 4
+}
+
 /** Rotas de navegacao. */
 object Routes {
     const val HOME = "home"
@@ -17,8 +26,10 @@ object Routes {
     const val FAVORITES = "favorites"
     const val RECENT = "recent"
     const val MOST_PLAYED = "most_played"
+    const val STATS = "stats"
+    const val SETTINGS = "settings"
 
-    fun library(tab: Int = 0) = "library?tab=$tab"
+    fun library(tab: Int = LibraryTab.PLAYLISTS) = "library?tab=$tab"
     fun album(id: Long) = "album/$id"
     fun artist(id: Long) = "artist/$id"
     fun folder(path: String) = "folder?path=${Uri.encode(path)}"

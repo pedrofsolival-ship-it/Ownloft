@@ -12,6 +12,8 @@ import app.ownloft.data.library.Album
 import app.ownloft.data.library.Artist
 import app.ownloft.data.library.ImportResult
 import app.ownloft.data.library.Library
+import app.ownloft.data.library.ListeningStats
+import app.ownloft.data.library.PlaylistCovers
 import app.ownloft.data.library.PlaylistOrdering
 import app.ownloft.data.library.TextNormalizer
 import app.ownloft.data.media.Song
@@ -84,6 +86,15 @@ class OwnloftViewModel(private val c: AppContainer) : ViewModel() {
         combine(c.statsRepository.mostPlayed(50), library) { counts, lib ->
             counts.mapNotNull { pc -> lib.song(pc.songId)?.let { it to pc.plays } }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Ate quatro faixas (de albuns diferentes) por playlist, para a capa em mosaico. */
+    val playlistCovers: StateFlow<Map<Long, List<Song>>> =
+        combine(c.playlistRepository.allEntries, library) { entries, lib -> PlaylistCovers.build(entries, lib) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    val listeningStats: StateFlow<ListeningStats> =
+        combine(c.statsRepository.allPlayCounts(), library) { counts, lib -> ListeningStats.build(counts, lib) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListeningStats())
 
     // ------------------------------------------------------------------ pesquisa
 

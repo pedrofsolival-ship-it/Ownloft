@@ -8,6 +8,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Chave de assinatura fixa: vem de variaveis de ambiente (segredos do CI), nunca do repositorio.
+val keystorePath = System.getenv("OWNLOFT_KEYSTORE_FILE").orEmpty()
+val keystorePassword = System.getenv("OWNLOFT_KEYSTORE_PASSWORD").orEmpty()
+val hasReleaseKey = keystorePath.isNotEmpty() && keystorePassword.isNotEmpty()
+
 android {
     namespace = "app.ownloft"
     compileSdk = 36
@@ -16,12 +21,27 @@ android {
         applicationId = "app.ownloft"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "2.0.0"
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("ownloft") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = "ownloft"
+                keyPassword = keystorePassword
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("ownloft")
+        }
         release {
+            if (hasReleaseKey) signingConfig = signingConfigs.getByName("ownloft")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

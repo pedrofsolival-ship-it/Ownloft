@@ -30,6 +30,23 @@ class ArtworkLoader(private val context: Context) {
         return bitmap
     }
 
+    /** Cor de fundo tirada da capa (escurecida para o texto branco se ler). */
+    suspend fun artworkColor(song: Song): Int {
+        val bitmap = songArtwork(song, 96) ?: return ArtworkColor.FALLBACK
+        return withContext(Dispatchers.Default) {
+            runCatching {
+                val readable = if (bitmap.config == Bitmap.Config.HARDWARE) {
+                    bitmap.copy(Bitmap.Config.ARGB_8888, false)
+                } else {
+                    bitmap
+                }
+                val pixels = IntArray(readable.width * readable.height)
+                readable.getPixels(pixels, 0, readable.width, 0, 0, readable.width, readable.height)
+                ArtworkColor.backdrop(ArtworkColor.dominant(pixels))
+            }.getOrDefault(ArtworkColor.FALLBACK)
+        }
+    }
+
     suspend fun fileImage(path: String, sizePx: Int = 1080): Bitmap? {
         val key = "f${path}_$sizePx"
         cache.get(key)?.let { return it }

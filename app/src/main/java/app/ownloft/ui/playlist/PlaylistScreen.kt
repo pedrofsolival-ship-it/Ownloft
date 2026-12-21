@@ -3,6 +3,7 @@ package app.ownloft.ui.playlist
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,10 +33,9 @@ import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.VerticalAlignTop
-import androidx.compose.material3.Button
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +50,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -59,6 +61,7 @@ import app.ownloft.data.db.PlaylistEntity
 import app.ownloft.data.db.PlaylistSort
 import app.ownloft.data.db.RepeatModes
 import app.ownloft.data.library.PlaylistOrdering
+import app.ownloft.data.media.Song
 import app.ownloft.playback.PlayerConnection
 import app.ownloft.ui.OwnloftViewModel
 import app.ownloft.ui.PlaylistDetail
@@ -70,6 +73,7 @@ import app.ownloft.ui.components.SongActions
 import app.ownloft.ui.components.SongArtwork
 import app.ownloft.ui.components.SongItem
 import app.ownloft.ui.components.SongMenuAction
+import app.ownloft.ui.components.rememberArtworkColor
 
 /**
  * Ecra de uma playlist personalizavel: nome, descricao, imagem (capa e fundo), ordem manual,
@@ -88,6 +92,7 @@ fun PlaylistScreen(
     val detail by detailFlow.collectAsStateWithLifecycle(initialValue = null)
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val playerState by player.state.collectAsStateWithLifecycle()
+    val covers by vm.playlistCovers.collectAsStateWithLifecycle()
 
     var editing by rememberSaveable { mutableStateOf(false) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -99,14 +104,20 @@ fun PlaylistScreen(
 
     val d = detail ?: return
     val p = d.playlist
+    val tint = rememberArtworkColor(d.tracks.firstOrNull()?.song)
 
     Box(Modifier.fillMaxSize()) {
-        BlurredBackdrop(p.coverPath, height = 420.dp)
+        if (p.coverPath != null) {
+            BlurredBackdrop(p.coverPath, height = 420.dp)
+        } else {
+            Box(Modifier.fillMaxWidth().height(380.dp).background(Brush.verticalGradient(listOf(tint, Color.Transparent))))
+        }
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) {
             item(key = "header") {
                 PlaylistHeader(
                     detail = d,
+                    coverSongs = covers[p.id].orEmpty(),
                     onPlay = { vm.playPlaylist(d) },
                     onShuffle = { vm.playPlaylist(d, forceShuffle = true) },
                     onEdit = { editing = true },
@@ -229,6 +240,7 @@ fun PlaylistScreen(
 @Composable
 private fun PlaylistHeader(
     detail: PlaylistDetail,
+    coverSongs: List<Song>,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
     onEdit: () -> Unit,
@@ -249,7 +261,7 @@ private fun PlaylistHeader(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PlaylistArtwork(p.coverPath, detail.tracks.firstOrNull()?.song, Modifier.size(200.dp), corner = 20.dp)
+        PlaylistArtwork(p.coverPath, coverSongs, Modifier.size(220.dp), corner = 6.dp)
         Spacer(Modifier.height(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(p.name, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f, fill = false))
@@ -301,14 +313,12 @@ private fun PlaylistHeader(
         )
         Spacer(Modifier.height(12.dp))
 
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = onPlay, enabled = detail.tracks.isNotEmpty()) {
-                Icon(Icons.Rounded.PlayArrow, null)
-                Text(stringResource(R.string.action_play), modifier = Modifier.padding(start = 6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onShuffle, enabled = detail.tracks.isNotEmpty()) {
+                Icon(Icons.Rounded.Shuffle, stringResource(R.string.action_shuffle), tint = MaterialTheme.colorScheme.primary)
             }
-            FilledTonalButton(onClick = onShuffle, enabled = detail.tracks.isNotEmpty()) {
-                Icon(Icons.Rounded.Shuffle, null)
-                Text(stringResource(R.string.action_shuffle), modifier = Modifier.padding(start = 6.dp))
+            FilledIconButton(onClick = onPlay, enabled = detail.tracks.isNotEmpty(), modifier = Modifier.size(60.dp)) {
+                Icon(Icons.Rounded.PlayArrow, stringResource(R.string.action_play), Modifier.size(34.dp))
             }
         }
         Spacer(Modifier.height(8.dp))

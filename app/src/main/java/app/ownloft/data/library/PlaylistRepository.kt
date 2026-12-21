@@ -12,6 +12,8 @@ class PlaylistRepository(
 ) {
     val summaries: Flow<List<PlaylistSummary>> = dao.observeSummaries()
 
+    val allEntries: Flow<List<PlaylistSongEntity>> = dao.observeAllEntries()
+
     fun playlist(id: Long): Flow<PlaylistEntity?> = dao.observePlaylist(id)
 
     fun entries(id: Long): Flow<List<PlaylistSongEntity>> = dao.observeEntries(id)

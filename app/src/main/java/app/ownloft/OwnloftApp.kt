@@ -16,9 +16,11 @@ import app.ownloft.playback.EqualizerController
 import app.ownloft.playback.PlaybackBridge
 import app.ownloft.playback.PlayerConnection
 import app.ownloft.playback.SleepTimer
+import app.ownloft.widget.PlayerWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Ponto de entrada da aplicacao e contentor simples de dependencias. */
@@ -30,6 +32,14 @@ class OwnloftApp : Application() {
         super.onCreate()
         container = AppContainer(this)
         container.appScope.launch { container.statsRepository.prune() }
+        // O coracao do widget acompanha os favoritos alterados na app.
+        container.appScope.launch {
+            container.statsRepository.favoriteIds.drop(1).collect { PlayerWidget.update(this@OwnloftApp, container) }
+        }
+        // E a biblioteca, para nao oferecer musicas que ja foram apagadas.
+        container.appScope.launch {
+            container.libraryRepository.library.drop(1).collect { PlayerWidget.update(this@OwnloftApp, container) }
+        }
     }
 }
 

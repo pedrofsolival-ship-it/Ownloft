@@ -46,6 +46,8 @@ class DatabaseTest {
 
         val summary = dao.observeSummaries().first().single()
         assertEquals(2, summary.songCount)
+        assertTrue(summary.updatedAt > 0)
+        assertEquals(listOf(30L, 20L), dao.observeAllEntries().first().map { it.songId })
         val stored = dao.getPlaylist(id)!!
         assertEquals(RepeatModes.ONE, stored.repeatMode)
         assertTrue(stored.shuffle)
@@ -68,6 +70,7 @@ class DatabaseTest {
         plays.insert(PlayEventEntity(songId = 3, playedAt = 400))
 
         assertEquals(listOf(3L, 1L, 2L), plays.observeRecent(10).first())
+        assertEquals(3, plays.observeAllPlayCounts().first().size)
         val most = plays.observeMostPlayed(10).first()
         assertEquals(1L, most.first().songId)
         assertEquals(2, most.first().plays)

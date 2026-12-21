@@ -79,8 +79,10 @@ class LibraryRepository(
     suspend fun refreshNow(): Library {
         mediaSongs = runCatching { mediaStore.loadSongs() }.getOrDefault(emptyList())
         importedSongs = runCatching { imported.current() }.getOrDefault(importedSongs)
+        // Marcar como lida so depois de publicar, para ensureLoaded nao devolver uma biblioteca vazia.
+        val library = publish()
         _loaded.value = true
-        return publish()
+        return library
     }
 
     /** Devolve a biblioteca, carregando-a se ainda nao foi lida. */

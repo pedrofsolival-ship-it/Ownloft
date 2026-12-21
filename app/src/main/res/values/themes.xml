@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.Ownloft" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ownloft_background</item>
-        <item name="android:colorAccent">@color/ownloft_teal</item>
+        <item name="android:colorAccent">@color/ownloft_violet</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

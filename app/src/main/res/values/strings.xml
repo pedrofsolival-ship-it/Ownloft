@@ -9,7 +9,6 @@
     <string name="nav_home">Início</string>
     <string name="nav_search">Pesquisa</string>
     <string name="nav_library">Biblioteca</string>
-    <string name="home_greeting">Olá!</string>
     <string name="home_empty_hint">Comece a ouvir: as músicas recentes, favoritas e mais ouvidas aparecem aqui.</string>
     <string name="songs_title">Músicas</string>
     <string name="songs_empty">Não foram encontradas músicas neste telemóvel.</string>
@@ -164,4 +163,27 @@
         <item quantity="many">%1$d selecionadas</item>
         <item quantity="other">%1$d selecionadas</item>
     </plurals>
+    <string name="nav_create">Criar</string>
+    <string name="library_title">A sua Biblioteca</string>
+    <string name="menu_open">Abrir menu</string>
+    <string name="chip_all">Tudo</string>
+    <string name="listen_again">Voltar a ouvir</string>
+    <string name="favorite_songs">Músicas favoritas</string>
+    <string name="sort_alphabetical">Alfabética</string>
+    <string name="view_grid">Ver em grelha</string>
+    <string name="view_list">Ver em lista</string>
+    <string name="search_placeholder">O que pretende ouvir?</string>
+    <string name="browse">Explorar</string>
+    <string name="stats">Estatísticas de audição</string>
+    <string name="stats_empty">Ainda não há reproduções registadas.</string>
+    <string name="stats_period">Reproduções nos últimos 12 meses: %1$d</string>
+    <string name="stats_top_songs">Músicas mais ouvidas</string>
+    <string name="stats_top_artists">Artistas mais ouvidos</string>
+    <string name="settings">Definições</string>
+    <string name="privacy_title">Privacidade</string>
+    <string name="privacy_text">A Ownloft não tem acesso à Internet. As músicas, playlists e histórico ficam só neste telemóvel.</string>
+    <string name="create_playlist_hint">Junte as suas músicas numa lista.</string>
+    <string name="player_close">Fechar leitor</string>
+    <string name="widget_description">Leitor Ownloft</string>
+    <string name="widget_empty">Toque para abrir a Ownloft</string>
 </resources>

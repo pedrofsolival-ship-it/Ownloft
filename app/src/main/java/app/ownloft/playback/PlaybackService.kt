@@ -15,6 +15,7 @@ import app.ownloft.AppContainer
 import app.ownloft.MainActivity
 import app.ownloft.OwnloftApp
 import app.ownloft.data.prefs.ResumeState
+import app.ownloft.widget.PlayerWidget
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import kotlinx.coroutines.Job
@@ -106,10 +107,10 @@ class PlaybackService : MediaSessionService() {
         restoreJob = container.appScope.launch {
             val resume = loadResumeItems() ?: return@launch
             if (player.mediaItemCount > 0) return@launch // o utilizador ja escolheu outra musica
+            container.playbackBridge.setPlaylistContext(resume.playlistId)
             player.setMediaItems(resume.mediaItems, resume.startIndex, resume.startPositionMs)
             player.shuffleModeEnabled = resume.shuffle
             player.repeatMode = resume.repeatMode
-            container.playbackBridge.setPlaylistContext(resume.playlistId)
             player.prepare()
         }
     }
@@ -142,7 +143,7 @@ class PlaybackService : MediaSessionService() {
         )
     }
 
-    private fun saveState(player: Player) {
+    private fun saveState(player: Player, refreshWidget: Boolean = true) {
         if (player.mediaItemCount == 0) return
         val ids = (0 until player.mediaItemCount).mapNotNull { player.getMediaItemAt(it).mediaId.toLongOrNull() }
         if (ids.isEmpty()) return
@@ -154,7 +155,11 @@ class PlaybackService : MediaSessionService() {
             repeatMode = player.repeatMode,
             playlistId = container.playbackBridge.playlistId.value,
         )
-        container.appScope.launch { container.settings.saveResume(state) }
+        container.appScope.launch {
+            container.settings.saveResume(state)
+            // Depois de gravar, para o widget ler o estado novo.
+            if (refreshWidget) PlayerWidget.update(applicationContext, container)
+        }
     }
 
     // ---------------------------------------------------------------- eventos
@@ -164,17 +169,16 @@ class PlaybackService : MediaSessionService() {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             pendingPlayRecord = mediaItem != null
             recordPlayIfNeeded()
+            saveState(player)
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             recordPlayIfNeeded()
-            if (isPlaying) {
-                startPeriodicSave()
-            } else {
-                periodicSave?.cancel()
-                saveState(player)
-            }
+            if (isPlaying) startPeriodicSave() else periodicSave?.cancel()
+            saveState(player)
         }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = saveState(player)
 
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) saveState(player)
@@ -201,7 +205,7 @@ class PlaybackService : MediaSessionService() {
             periodicSave = container.appScope.launch {
                 while (isActive) {
                     delay(15_000)
-                    saveState(player)
+                    saveState(player, refreshWidget = false)
                 }
             }
         }
