@@ -26,7 +26,9 @@ Leitor de música para Android que funciona **100% offline** com os ficheiros de
 | Controlo | Fila editável, aleatório, repetição, temporizador de sono, equalizador do sistema |
 | Histórico | Favoritos, recentes e mais ouvidas (guardados só no telemóvel) |
 | Retoma | Última música, posição e fila repostas ao abrir a app ou ao carregar em reproduzir num dispositivo Bluetooth |
-| Interface | Tema escuro com verde-azulado, navegação inferior (Início, Pesquisa, Biblioteca), mini leitor e ecrã de reprodução com capa; português (PT) e inglês |
+| Interface | Tema escuro violeta; Início, Pesquisa, Biblioteca e Criar, com menu lateral; mini leitor e leitor com a cor da capa; português (PT) e inglês |
+| Widget | Leitor 4x2 no ecrã principal: capa, anterior, reproduzir ou pausar, seguinte e favorito |
+| Estatísticas | Músicas e artistas mais ouvidos nos últimos 12 meses (calculados no telemóvel) |
 
 ## Tecnologia
 
@@ -38,7 +40,11 @@ Kotlin, Jetpack Compose, Material 3, Media3 (ExoPlayer e MediaSessionService), R
 2. Descarregue o artefacto `ownloft-debug-apk` (ficheiro zip com `app-debug.apk`).
 3. Copie o APK para o telemóvel, permita a instalação de aplicações desta origem e instale.
 
-O artefacto `ownloft-release-unsigned-apk` é a versão otimizada, por assinar, para quem a quiser assinar com a sua própria chave.
+O artefacto `ownloft-release-apk` é a versão otimizada.
+
+### Chave de assinatura fixa
+
+Para uma versão nova instalar por cima da anterior, crie no GitHub (Settings > Secrets and variables > Actions) os segredos `OWNLOFT_KEYSTORE_BASE64` (ficheiro PKCS12 em base64, com o alias `ownloft`) e `OWNLOFT_KEYSTORE_PASSWORD`. A chave nunca deve ser guardada no repositório. Sem os segredos, cada compilação usa uma chave de depuração diferente.
 
 ## Testar em modo de avião
 
@@ -93,11 +99,15 @@ Music player for Android that works **100% offline** with the audio files stored
 | Control | Editable queue, shuffle, repeat, sleep timer, system equaliser |
 | History | Favourites, recent and most played (stored on the phone only) |
 | Resume | Last song, position and queue restored when the app opens or when play is pressed on a Bluetooth device |
-| Interface | Dark theme with teal, bottom navigation (Home, Search, Library), mini player and now-playing screen with artwork; Portuguese and English |
+| Interface | Violet dark theme; Home, Search, Library and Create, plus a side menu; mini player and player tinted by the artwork; Portuguese and English |
+| Widget | 4x2 home screen player: artwork, previous, play or pause, next and favourite |
+| Stats | Most played songs and artists of the last 12 months (computed on the phone) |
 
 ### Install
 
 Open the latest successful run in the **Actions** tab, download the `ownloft-debug-apk` artifact and install `app-debug.apk` on your phone.
+
+To let new versions install over old ones, add the repository secrets `OWNLOFT_KEYSTORE_BASE64` (base64 PKCS12 file, alias `ownloft`) and `OWNLOFT_KEYSTORE_PASSWORD`.
 
 ### Build
 
