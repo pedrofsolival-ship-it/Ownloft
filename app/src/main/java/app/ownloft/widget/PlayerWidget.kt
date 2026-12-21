@@ -20,6 +20,8 @@ import app.ownloft.R
 import app.ownloft.data.media.ArtworkColor
 import app.ownloft.playback.PlaybackService
 import androidx.media3.common.Player
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Desenha o widget do ecra principal (capa, titulo e controlos) com a cor da capa. */
 object PlayerWidget {
@@ -28,8 +30,15 @@ object PlayerWidget {
     const val ACTION_NEXT = "app.ownloft.widget.NEXT"
     const val ACTION_FAVORITE = "app.ownloft.widget.FAVORITE"
 
-    /** Deve ser chamado na thread principal (o leitor so pode ser lido nela). */
-    suspend fun update(context: Context, container: AppContainer) {
+    private val lock = Mutex()
+
+    /**
+     * Deve ser chamado na thread principal (o leitor so pode ser lido nela). Um desenho de cada vez,
+     * para um mais antigo nao acabar depois do mais recente.
+     */
+    suspend fun update(context: Context, container: AppContainer) = lock.withLock { draw(context, container) }
+
+    private suspend fun draw(context: Context, container: AppContainer) {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val ids = manager.getAppWidgetIds(ComponentName(context, PlayerWidgetProvider::class.java))
         if (ids.isEmpty()) return

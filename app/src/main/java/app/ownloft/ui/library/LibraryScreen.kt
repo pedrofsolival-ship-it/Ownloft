@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -211,6 +212,7 @@ fun LibraryScreen(
                         )
                     },
                     grid, bottom, stringResource(R.string.playlists_empty),
+                    footer = if (playlists.isEmpty()) stringResource(R.string.playlists_empty) else null,
                 )
             }
         }
@@ -218,7 +220,13 @@ fun LibraryScreen(
 }
 
 @Composable
-private fun Entries(entries: List<Entry>, grid: Boolean, bottom: androidx.compose.ui.unit.Dp, emptyText: String) {
+private fun Entries(
+    entries: List<Entry>,
+    grid: Boolean,
+    bottom: androidx.compose.ui.unit.Dp,
+    emptyText: String,
+    footer: String? = null,
+) {
     if (entries.isEmpty()) {
         Text(emptyText, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
         return
@@ -237,6 +245,9 @@ private fun Entries(entries: List<Entry>, grid: Boolean, bottom: androidx.compos
                     EntryTitle(e, Modifier.padding(top = 6.dp))
                 }
             }
+            if (footer != null) {
+                item(span = { GridItemSpan(maxLineSpan) }) { Footer(footer) }
+            }
         }
     } else {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom)) {
@@ -249,8 +260,14 @@ private fun Entries(entries: List<Entry>, grid: Boolean, bottom: androidx.compos
                     EntryTitle(e, Modifier.padding(start = 12.dp).weight(1f))
                 }
             }
+            if (footer != null) item { Footer(footer) }
         }
     }
+}
+
+@Composable
+private fun Footer(text: String) {
+    Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
 }
 
 @Composable

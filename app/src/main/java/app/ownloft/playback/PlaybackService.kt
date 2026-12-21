@@ -174,13 +174,11 @@ class PlaybackService : MediaSessionService() {
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             recordPlayIfNeeded()
-            if (isPlaying) {
-                startPeriodicSave()
-            } else {
-                periodicSave?.cancel()
-                saveState(player)
-            }
+            if (isPlaying) startPeriodicSave() else periodicSave?.cancel()
+            saveState(player)
         }
+
+        override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = saveState(player)
 
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) saveState(player)

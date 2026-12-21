@@ -36,6 +36,10 @@ class OwnloftApp : Application() {
         container.appScope.launch {
             container.statsRepository.favoriteIds.drop(1).collect { PlayerWidget.update(this@OwnloftApp, container) }
         }
+        // E a biblioteca, para nao oferecer musicas que ja foram apagadas.
+        container.appScope.launch {
+            container.libraryRepository.library.drop(1).collect { PlayerWidget.update(this@OwnloftApp, container) }
+        }
     }
 }
 

@@ -317,9 +317,9 @@ fun OwnloftRoot(container: AppContainer) {
                                 NavigationBarItem(
                                     selected = route?.startsWith(item.baseRoute) == true,
                                     onClick = {
-                                        if (item.route == Routes.HOME) {
-                                            nav.popBackStack(Routes.HOME, inclusive = false)
-                                        } else {
+                                        // Se o destino ja esta na pilha, volta-se a ele; senao navega-se.
+                                        val pattern = if (item.baseRoute == "library") Routes.LIBRARY else item.route
+                                        if (!nav.popBackStack(pattern, inclusive = false) && route != pattern) {
                                             nav.navigate(item.route) {
                                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                                 launchSingleTop = true
@@ -431,9 +431,10 @@ fun OwnloftRoot(container: AppContainer) {
                 }
                 composable(Routes.EQUALIZER) { EqualizerScreen(container.equalizer, padding) }
             }
+            // Registado depois do NavHost para ter prioridade sobre ele.
+            BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
         }
         }
-        BackHandler(enabled = drawer.isOpen) { scope.launch { drawer.close() } }
 
         if (showCreate) {
             CreateSheet(
