@@ -22,13 +22,27 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Preparar a chave de assinatura (se existir nos segredos)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.OWNLOFT_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.OWNLOFT_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ownloft.p12"
+            echo "OWNLOFT_KEYSTORE_FILE=$RUNNER_TEMP/ownloft.p12" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sem chave fixa: o APK usa a chave de depuracao deste executor e nao instala por cima de outra versao."
+          fi
+
       - name: Compilar, testar e analisar (lint)
+        env:
+          OWNLOFT_KEYSTORE_PASSWORD: ${{ secrets.OWNLOFT_KEYSTORE_PASSWORD }}
         run: ./gradlew --no-daemon --stacktrace assembleDebug assembleRelease testDebugUnitTest lintDebug
 
       - name: Verificar que o APK nao pede acesso a rede
         run: |
           AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
-          for APK in app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release-unsigned.apk; do
+          for APK in app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/*.apk; do
             "$AAPT2" dump permissions "$APK" | tee -a permissions.txt
           done
           if grep -E "android.permission.(INTERNET|ACCESS_NETWORK_STATE)" permissions.txt; then
@@ -43,11 +57,11 @@ jobs:
           name: ownloft-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Publicar APK release (nao assinado)
+      - name: Publicar APK release
         uses: actions/upload-artifact@v4
         with:
-          name: ownloft-release-unsigned-apk
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          name: ownloft-release-apk
+          path: app/build/outputs/apk/release/*.apk
 
       - name: Publicar relatorios
         if: always()

@@ -52,7 +52,7 @@ fun rememberFileBitmap(path: String?, sizePx: Int = 1080): Bitmap? {
     return bitmap
 }
 
-/** Capa de uma faixa/album (imagem embutida) ou um marcador verde-azulado. */
+/** Capa de uma faixa/album (imagem embutida) ou um marcador violeta. */
 @Composable
 fun SongArtwork(
     song: Song?,
@@ -83,7 +83,7 @@ fun PlaylistArtwork(
         Box(
             modifier
                 .clip(RoundedCornerShape(corner))
-                .background(Brush.linearGradient(listOf(OwnloftColors.TealDark, OwnloftColors.Teal))),
+                .background(Brush.linearGradient(listOf(OwnloftColors.VioletDark, OwnloftColors.Violet))),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.AutoMirrored.Rounded.QueueMusic, contentDescription = null, tint = Color.White)
